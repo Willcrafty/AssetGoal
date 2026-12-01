@@ -89,6 +89,21 @@
     textarea {
       font-size: 16px;
     }
+    .mobile-container select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2.5rem;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--theme-text) 50%),
+        linear-gradient(135deg, var(--theme-text) 50%, transparent 50%);
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center, right 0.6rem center;
+      background-size: 0.35rem 0.35rem;
+    }
+    .mobile-container select option {
+      color: var(--theme-text);
+      background-color: var(--theme-card-bg);
+    }
     main {
       padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
       padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
@@ -172,14 +187,247 @@
       --tab-swipe-offset: -36px;
       animation: tab-swipe-in-from-left 320ms ease-out both;
     }
+    @keyframes tab-page-enter {
+      from { opacity: 0.65; transform: translate3d(0, 12px, 0) scale(0.99); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes tab-content-enter {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes nav-icon-pop {
+      0% { transform: scale(0.82); }
+      65% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes disclosure-enter {
+      from { opacity: 0; transform: translate3d(0, -5px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes startup-glow {
+      0%, 100% { transform: scale(0.94); opacity: 0.55; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes startup-mark-enter {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.9); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes startup-mark-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes startup-mark-ring {
+      0% { opacity: 0.7; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+    @keyframes startup-caption-enter {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes startup-progress {
+      from { transform: translateX(-105%); }
+      to { transform: translateX(0); }
+    }
+    .startup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: max(2rem, env(safe-area-inset-top, 0px)) 2rem max(2rem, env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--theme-accent, #E2B887) 13%, transparent), transparent 19rem),
+        var(--theme-app-bg, #170F0B);
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .startup-screen::before,
+    .startup-screen::after {
+      position: absolute;
+      width: min(76vw, 22rem);
+      aspect-ratio: 1;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 18%, transparent);
+      border-radius: 50%;
+      content: "";
+      animation: startup-glow 2.8s ease-in-out infinite;
+    }
+    .startup-screen::after {
+      width: min(94vw, 27rem);
+      opacity: 0.45;
+      animation-delay: -1.4s;
+    }
+    .startup-screen-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 1.15rem;
+      animation: startup-mark-enter 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .startup-screen-mark {
+      display: grid;
+      width: 4.5rem;
+      height: 4.5rem;
+      position: relative;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 62%, transparent);
+      border-radius: 1.5rem;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--theme-accent, #E2B887) 24%, var(--theme-card-bg, #241711)), var(--theme-card-bg, #241711));
+      box-shadow: 0 0 42px color-mix(in srgb, var(--theme-accent, #E2B887) 22%, transparent);
+      color: var(--theme-accent, #E2B887);
+      animation: startup-mark-pulse 2.2s ease-in-out 300ms infinite;
+    }
+    .startup-screen-mark::after {
+      position: absolute;
+      inset: -0.35rem;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 44%, transparent);
+      border-radius: 1.8rem;
+      content: "";
+      animation: startup-mark-ring 1.8s ease-out 300ms infinite;
+    }
+    .startup-screen-mark svg {
+      width: 2rem;
+      height: 2rem;
+    }
+    .startup-screen-title {
+      color: var(--theme-text, #FDFBF7);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+    }
+    .startup-screen-caption {
+      margin-top: -0.8rem;
+      color: var(--theme-muted, #A38A7E);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      animation: startup-caption-enter 550ms ease-out 320ms both;
+    }
+    .startup-screen-progress {
+      width: 3.5rem;
+      height: 2px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--theme-accent, #E2B887) 20%, transparent);
+    }
+    .startup-screen-progress::after {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--theme-accent, #E2B887);
+      content: "";
+      transform: translateX(-105%);
+      animation: startup-progress 2.35s cubic-bezier(0.3, 0, 0.2, 1) 150ms both;
+    }
+    .startup-screen-done {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.035);
+      transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 420ms;
+    }
+    .startup-screen-replay-reset,
+    .startup-screen-replay-reset::before,
+    .startup-screen-replay-reset::after,
+    .startup-screen-replay-reset .startup-screen-progress::after,
+    .startup-screen-replay-reset * {
+      animation: none !important;
+    }
+    .tab-page-enter {
+      animation: tab-page-enter 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .tab-page-enter > :nth-child(-n+7),
+    .tab-swipe-in-from-right > :nth-child(-n+7),
+    .tab-swipe-in-from-left > :nth-child(-n+7) {
+      animation: tab-content-enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .tab-page-enter > :nth-child(2),
+    .tab-swipe-in-from-right > :nth-child(2),
+    .tab-swipe-in-from-left > :nth-child(2) { animation-delay: 45ms; }
+    .tab-page-enter > :nth-child(3),
+    .tab-swipe-in-from-right > :nth-child(3),
+    .tab-swipe-in-from-left > :nth-child(3) { animation-delay: 90ms; }
+    .tab-page-enter > :nth-child(4),
+    .tab-swipe-in-from-right > :nth-child(4),
+    .tab-swipe-in-from-left > :nth-child(4) { animation-delay: 135ms; }
+    .tab-page-enter > :nth-child(5),
+    .tab-swipe-in-from-right > :nth-child(5),
+    .tab-swipe-in-from-left > :nth-child(5) { animation-delay: 180ms; }
+    .tab-page-enter > :nth-child(6),
+    .tab-swipe-in-from-right > :nth-child(6),
+    .tab-swipe-in-from-left > :nth-child(6) { animation-delay: 225ms; }
+    .tab-page-enter > :nth-child(7),
+    .tab-swipe-in-from-right > :nth-child(7),
+    .tab-swipe-in-from-left > :nth-child(7) { animation-delay: 270ms; }
+    .mobile-container nav.mobile-bottom-nav button.accent-brass > svg {
+      animation: nav-icon-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .mobile-container details[open] > div {
+      animation: disclosure-enter 220ms ease-out both;
+    }
+    .mobile-container button:not(:disabled) {
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, filter 160ms ease;
+    }
+    .mobile-container button:not(:disabled):active {
+      filter: brightness(0.9);
+    }
+    @media (hover: hover) {
+      .mobile-container button:not(:disabled):hover {
+        filter: brightness(1.08);
+      }
+      .mobile-container .card-dark {
+        transition: border-color 180ms ease, box-shadow 180ms ease;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .mobile-container main[id^="tab-"]:not(.tab-swipe-dragging) {
+        cursor: grab;
+      }
+      .mobile-container main.tab-swipe-dragging {
+        cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .tab-swipe-in-from-right,
-      .tab-swipe-in-from-left {
-        --tab-swipe-offset: 12px;
-        animation-duration: 180ms;
+      .tab-swipe-in-from-left,
+      .tab-page-enter {
+        animation: none !important;
       }
-      .tab-swipe-in-from-left {
-        --tab-swipe-offset: -12px;
+      .startup-screen,
+      .startup-screen::before,
+      .startup-screen::after,
+      .startup-screen-content,
+      .startup-screen-mark,
+      .startup-screen-mark::after,
+      .startup-screen-caption,
+      .startup-screen-progress::after,
+      .tab-page-enter,
+      .tab-page-enter > :nth-child(-n+7),
+      .tab-swipe-in-from-right > :nth-child(-n+7),
+      .tab-swipe-in-from-left > :nth-child(-n+7),
+      .mobile-container nav.mobile-bottom-nav button.accent-brass > svg,
+      .mobile-container details[open] > div {
+        animation: none !important;
+        transition: none !important;
+      }
+      .startup-screen {
+        transition: opacity 1ms linear, transform 1ms linear;
+      }
+      .mobile-container button:not(:disabled),
+      .mobile-container .card-dark {
+        transition: none !important;
+      }
+      .mobile-container button:not(:disabled):hover,
+      .mobile-container button:not(:disabled):active,
+      .mobile-container .card-dark:hover {
+        filter: none;
+        transform: none;
       }
     }
     .card-dark {
@@ -314,9 +562,378 @@
       border: 2px solid #241711;
       box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
+
+    html {
+      background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 8%, transparent), transparent 38rem),
+        var(--theme-outer-bg, #0F0A08);
+    }
+    .mobile-container {
+      background-image:
+        radial-gradient(ellipse at 92% 3%, color-mix(in srgb, var(--theme-accent, #E2B887) 7%, transparent), transparent 25rem),
+        linear-gradient(180deg, color-mix(in srgb, var(--theme-app-bg, #170F0B) 96%, white), var(--theme-app-bg, #170F0B) 24rem);
+    }
+    .mobile-container > header {
+      background-color: color-mix(in srgb, var(--theme-app-bg, #170F0B) 88%, transparent);
+      border-color: var(--theme-border-subtle, #2A1C14);
+    }
+    .mobile-container main.p-5 {
+      padding: 1.1rem;
+    }
+    .mobile-container main.space-y-5 > :not([hidden]) ~ :not([hidden]),
+    .mobile-container main.space-y-6 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 1.1rem;
+    }
+    .mobile-container main#tab-home > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 1.25rem;
+    }
+    .mobile-container main#tab-goals > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0.9rem;
+    }
+    .card-dark {
+      background-image:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 6%, transparent), transparent 16rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-text, #FDFBF7) 2.5%, transparent), transparent 58%);
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 12%, var(--theme-border, #3D2A20));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+    .card-dark.p-5 {
+      padding: 1rem;
+    }
+    .card-dark.p-4 {
+      padding: 0.85rem;
+    }
+    .card-dark.rounded-2xl {
+      border-radius: 1.1rem;
+    }
+    .mobile-container main#tab-home > section {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 1.25rem;
+      border-radius: 1.55rem;
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 40%, var(--theme-border-strong, #806344));
+      background-image:
+        radial-gradient(circle at 95% 8%, color-mix(in srgb, var(--theme-accent, #E2B887) 18%, transparent), transparent 11rem),
+        repeating-linear-gradient(135deg, transparent 0 13px, color-mix(in srgb, var(--theme-text, #FDFBF7) 2.5%, transparent) 13px 14px),
+        linear-gradient(145deg, var(--theme-gradient-from, #4A3425), var(--theme-gradient-to, #241711));
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
+    }
+    .mobile-container main#tab-home > section::after {
+      position: absolute;
+      top: -7rem;
+      right: -5rem;
+      z-index: 0;
+      width: 14rem;
+      height: 14rem;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 20%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 16px color-mix(in srgb, var(--theme-accent, #E2B887) 4%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+    .mobile-container main#tab-home > section > * {
+      position: relative;
+      z-index: 1;
+    }
+    .mobile-container main#tab-home > section h2 {
+      font-size: clamp(2.5rem, 12vw, 3.25rem);
+      letter-spacing: -0.07em;
+      line-height: 1;
+    }
+    .mobile-container main#tab-home > section > details {
+      margin-inline: -0.2rem;
+      padding-top: 0.85rem;
+    }
+    .mobile-container main#tab-home > section > details > div {
+      row-gap: 0.65rem;
+    }
+    .mobile-container main[id^="tab-"] > div:first-child:not(.flex) {
+      position: relative;
+      padding: 0.2rem 0.1rem 0.9rem;
+      border-bottom: 1px solid var(--theme-border-subtle, #2A1C14);
+    }
+    .mobile-container main[id^="tab-"] > div:first-child:not(.flex)::after {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 3rem;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--theme-accent, #E2B887), transparent);
+      content: "";
+    }
+    .mobile-container main[id^="tab-"] > div:first-child:not(.flex) h1 {
+      font-size: clamp(1.45rem, 6vw, 1.8rem);
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+    }
+    .mobile-container main [class~="text-[10px]"] {
+      font-size: 0.7rem;
+    }
+    .mobile-container main [class~="text-[11px]"] {
+      font-size: 0.775rem;
+    }
+    .mobile-container details.card-dark > summary {
+      padding: 0.95rem 1rem;
+    }
+    .mobile-container details.card-dark[open] > div {
+      padding-right: 1rem;
+      padding-bottom: 1rem;
+      padding-left: 1rem;
+    }
+    .mobile-container details > summary {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .mobile-container details > summary::after {
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 0.45rem;
+      height: 0.45rem;
+      margin-left: auto;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      content: "";
+      transform: rotate(45deg);
+      transition: transform 160ms ease;
+    }
+    .mobile-container details[open] > summary::after {
+      transform: rotate(225deg);
+    }
+    #cashflow-net-card {
+      border-color: color-mix(in srgb, #34D399 34%, var(--theme-border, #3D2A20));
+      background-image:
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.15), transparent 14rem),
+        linear-gradient(145deg, color-mix(in srgb, #10B981 8%, var(--theme-card-bg, #241711)), var(--theme-card-bg, #241711) 72%);
+    }
+    #cashflow-net-card > p:first-child {
+      letter-spacing: 0.12em;
+    }
+    #calc-net-remainder,
+    #oneoff-available {
+      font-size: clamp(2.2rem, 10vw, 2.8rem);
+      letter-spacing: -0.065em;
+      line-height: 1.05;
+    }
+    #activity-summary-card {
+      background-image:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 10%, transparent), transparent 14rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-text, #FDFBF7) 2%, transparent), transparent 58%);
+    }
+    #activity-summary-card > div:nth-of-type(2),
+    #activity-summary-card > div:nth-of-type(3) {
+      padding: 0.75rem;
+      border: 1px solid var(--theme-border-subtle, #2A1C14);
+      border-radius: 0.9rem;
+      background: color-mix(in srgb, var(--theme-app-bg, #170F0B) 48%, transparent);
+    }
+    #activity-summary-card > div:last-of-type {
+      padding: 0.8rem 0.75rem 0;
+    }
+    #goal-budget-card {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 32%, var(--theme-border, #3D2A20));
+      background-image:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 12%, transparent), transparent 13rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-text, #FDFBF7) 2%, transparent), transparent 58%);
+    }
+    #goal-budget-card .plan-available-panel {
+      display: flex;
+      min-height: 3.35rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 22%, var(--theme-border, #3D2A20));
+      border-radius: 0.85rem;
+      background: color-mix(in srgb, var(--theme-accent, #E2B887) 7%, var(--theme-app-bg, #170F0B));
+    }
+    #goal-budget-card .plan-budget-top {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    #goal-budget-card #plan-month-select {
+      padding: 0.65rem 2.5rem 0.65rem 0.5rem;
+      font-size: 0.8rem;
+    }
+    #goal-budget-card #plan-monthly-available {
+      font-size: clamp(1.35rem, 6vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+    #goal-budget-card .plan-account-section {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--theme-border-subtle, #2A1C14);
+    }
+    #goals-list-container > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0.9rem;
+    }
+    #allocation-total-bar {
+      box-shadow: 0 0 12px color-mix(in srgb, var(--theme-accent, #E2B887) 55%, transparent);
+    }
+    #goal-add-details {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 48%, var(--theme-border, #3D2A20));
+      background-image: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 8%, transparent), transparent 15rem);
+    }
+    #goals-list-container > details {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 20%, var(--theme-border, #3D2A20));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    #goals-list-container > details[open] {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 42%, var(--theme-border, #3D2A20));
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2);
+    }
+    #goals-list-container > details > summary {
+      display: grid;
+      gap: 0.75rem;
+      padding: 0.15rem 0.2rem;
+    }
+    #goals-list-container > details > summary::after {
+      position: absolute;
+      top: 0.35rem;
+      right: 0.25rem;
+    }
+    #goals-list-container > details > summary > .goal-summary-heading {
+      padding-right: 2.5rem;
+    }
+    #goals-list-container > details > summary > .goal-summary-stats {
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 16%, var(--theme-border, #3D2A20));
+      background-image: linear-gradient(115deg, color-mix(in srgb, var(--theme-accent, #E2B887) 9%, var(--theme-app-bg, #170F0B)), var(--theme-app-bg, #170F0B));
+    }
+    #goals-list-container > details > .goal-card-content {
+      padding: 1rem 0.2rem 0.2rem;
+      border-top: 1px solid var(--theme-border, #3D2A20);
+    }
+    #goals-list-container .goal-remove-button {
+      flex: 0 0 auto;
+      border: 1px solid color-mix(in srgb, #FCA5A5 28%, var(--theme-border, #3D2A20));
+      background: color-mix(in srgb, #EF4444 8%, var(--theme-card-bg, #241711));
+      color: #FCA5A5;
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+    #goals-list-container .goal-remove-button:hover {
+      background: color-mix(in srgb, #EF4444 16%, var(--theme-card-bg, #241711));
+    }
+    #goals-list-container .goal-more-options > summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #emergency-fund-module,
+    #roth-ira-module {
+      background-image:
+        radial-gradient(ellipse at 100% 0%, rgba(16, 185, 129, 0.09), transparent 13rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-text, #FDFBF7) 2%, transparent), transparent 58%);
+    }
+    #squad-list-container > .card-dark {
+      border-radius: 1.15rem;
+    }
+    #squad-list-container > .card-dark.border-brass {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 58%, var(--theme-border, #3D2A20));
+      background-image:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 14%, transparent), transparent 13rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-text, #FDFBF7) 2%, transparent), transparent 58%);
+    }
+    .mobile-container main#tab-pro > .card-dark {
+      padding: 1.6rem 1.25rem;
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 54%, var(--theme-border, #3D2A20));
+      background-image:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 18%, transparent), transparent 17rem),
+        repeating-linear-gradient(135deg, transparent 0 17px, color-mix(in srgb, var(--theme-text, #FDFBF7) 2%, transparent) 17px 18px),
+        linear-gradient(145deg, var(--theme-gradient-from, #4A3425), var(--theme-gradient-to, #241711));
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+    }
+    .mobile-container main#tab-pro > .card-dark > svg {
+      width: 3.5rem;
+      height: 3.5rem;
+      padding: 0.7rem;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 34%, transparent);
+      border-radius: 1.1rem;
+      background: color-mix(in srgb, var(--theme-accent, #E2B887) 11%, transparent);
+    }
+    .mobile-container main#tab-profile > section {
+      border-top-color: color-mix(in srgb, var(--theme-accent, #E2B887) 24%, var(--theme-border, #3D2A20));
+    }
+    .mobile-container main#tab-profile > section:nth-of-type(4) {
+      border-top-color: color-mix(in srgb, var(--theme-accent, #E2B887) 56%, var(--theme-border, #3D2A20));
+    }
+    .mobile-container main#tab-profile > section:nth-of-type(8) {
+      border-color: rgba(248, 113, 113, 0.32);
+    }
+    #home-goals-carousel > .card-dark {
+      border-radius: 1.15rem;
+    }
+    .mobile-container nav.mobile-bottom-nav {
+      min-height: 4.275rem;
+      padding-top: 0.375rem;
+      border-color: var(--theme-border-subtle, #2A1C14);
+      background-color: color-mix(in srgb, var(--theme-app-bg, #170F0B) 92%, transparent);
+      box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.18);
+    }
+    .mobile-container nav.mobile-bottom-nav button {
+      border-radius: 0.9rem;
+      transition: color 160ms ease, transform 160ms ease;
+    }
+    .mobile-container nav.mobile-bottom-nav button:not(#nav-add-expense) {
+      position: relative;
+      top: 0.7rem;
+    }
+    #nav-add-expense > span:first-child {
+      --tw-ring-color: var(--theme-app-bg, #170F0B) !important;
+    }
+    .mobile-container button.bg-brass {
+      background-image: linear-gradient(135deg, var(--theme-accent, #E2B887), color-mix(in srgb, var(--theme-accent, #E2B887) 82%, var(--theme-text, #FDFBF7)));
+      box-shadow: 0 5px 16px color-mix(in srgb, var(--theme-accent, #E2B887) 15%, transparent);
+    }
+    .mobile-container nav.mobile-bottom-nav button:focus-visible,
+    .mobile-container button:focus-visible,
+    .mobile-container summary:focus-visible,
+    .mobile-container a:focus-visible,
+    .mobile-container select:focus-visible,
+    .mobile-container input:focus-visible,
+    .mobile-container textarea:focus-visible {
+      outline: 2px solid var(--theme-accent, #E2B887);
+      outline-offset: 3px;
+    }
+    .mobile-container input:not([type="range"]),
+    .mobile-container select,
+    .mobile-container textarea {
+      border-radius: 0.85rem;
+      border-color: var(--theme-border, #3D2A20);
+    }
+    @media (min-width: 641px) {
+      .mobile-container {
+        border-color: var(--theme-border, #3D2A20);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-container nav.mobile-bottom-nav button,
+      .mobile-container details > summary::after {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body class="bg-black">
+
+<div id="startup-screen" class="startup-screen" aria-hidden="true">
+  <div class="startup-screen-content">
+    <span class="startup-screen-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <circle cx="12" cy="12" r="5"></circle>
+        <path d="m13 11 7-7m-4 0h4v4"></path>
+      </svg>
+    </span>
+    <span class="startup-screen-title">AssetGoal</span>
+    <span class="startup-screen-caption">Every milestone starts somewhere</span>
+    <span class="startup-screen-progress"></span>
+  </div>
+</div>
 
 <div class="mobile-container">
 
@@ -343,6 +960,7 @@
     </div>
     <h2 id="setup-guide-title" class="mt-2 text-lg font-extrabold text-[#FDFBF7]"></h2>
     <p id="setup-guide-copy" class="mt-1 text-xs leading-relaxed text-[#D7C6B8]"></p>
+    <p id="setup-guide-summary" class="mt-2 text-[11px] leading-relaxed text-[#A38A7E]"></p>
     <p id="setup-guide-requirement" class="mt-2 text-xs font-semibold text-[#E2B887]" role="status"></p>
     <div class="mt-3 flex gap-3">
       <button id="setup-guide-back" type="button" onclick="goBackSetupGuide()" class="flex-1 rounded-xl border border-[#806344] px-4 py-3 text-sm font-semibold text-[#FDFBF7]">Back</button>
@@ -385,13 +1003,12 @@
       <p id="home-greeting" class="text-xs font-medium text-[#A38A7E]">Good evening</p>
       <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Monthly overview</h1>
     </div>
-
     <section class="rounded-3xl p-6 space-y-4 bg-gradient-to-br from-[#4A3425] to-[#241711] border border-[#806344]/70 shadow-xl">
       <div>
         <p class="text-sm font-semibold text-[#E2B887]">After bills and extra activity</p>
         <p class="text-xs text-[#D7C6B8] mt-1">Includes monthly income, regular bills, and extra income or spending.</p>
         <h2 id="home-net-cashflow" class="text-5xl font-extrabold tracking-tight text-[#FDFBF7] mt-3">$0</h2>
-        <p class="text-xs text-[#D7C6B8] mt-2">Money left this month</p>
+        <p id="home-month-label" class="text-xs text-[#D7C6B8] mt-2">Money left this month</p>
         <div class="flex justify-between items-center border-t border-white/10 pt-3 text-xs">
           <span class="text-[#D7C6B8]">Safe to spend after your plan</span>
           <span id="home-safe-to-spend" class="font-bold text-emerald-300">$0</span>
@@ -401,7 +1018,7 @@
         Plan your savings →
       </button>
       <details class="border-t border-white/10 pt-3" open>
-        <summary class="cursor-pointer list-none flex justify-between items-center text-sm font-semibold text-[#E8D8C8]">
+        <summary class="cursor-pointer list-none flex justify-between items-center text-sm font-semibold text-[#D7C6B8]">
           <span>Monthly breakdown</span>
         </summary>
         <div class="grid grid-cols-2 gap-3 pt-4">
@@ -432,12 +1049,15 @@
 
     <!-- Active Goals Section Header -->
     <div class="flex justify-between items-center">
-      <h3 class="font-bold text-base text-[#FDFBF7]">Your savings plans</h3>
+      <div>
+        <h3 class="font-bold text-base text-[#FDFBF7]">Your savings plans</h3>
+        <p class="mt-1 text-[10px] text-[#A38A7E]">Swipe or scroll to see all plans →</p>
+      </div>
       <button onclick="switchTab('goals')" class="text-xs text-[#E2B887] font-semibold">See plans →</button>
     </div>
 
     <!-- Goals Carousel -->
-    <div class="flex space-x-4 overflow-x-auto no-scrollbar pb-2" id="home-goals-carousel">
+    <div class="flex space-x-4 overflow-x-auto no-scrollbar pb-2" id="home-goals-carousel" role="region" aria-label="Savings plans, horizontally scrollable" tabindex="0">
       <!-- Dynamic Goal Cards inserted here -->
     </div>
 
@@ -497,6 +1117,11 @@
       <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Recurring Income & Bills</h1>
       <p class="text-xs text-[#A38A7E] mt-1">Add your take-home pay and the bills you pay each month.</p>
     </div>
+    <div class="card-dark p-4 rounded-2xl space-y-2">
+      <label for="cashflow-month-select" class="text-xs font-semibold text-[#A38A7E] block">Viewing month</label>
+      <select id="cashflow-month-select" onchange="changePlanningMonth(this.value)" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3"></select>
+      <p id="cashflow-month-note" class="text-[11px] text-[#A38A7E]"></p>
+    </div>
 
     <details class="card-dark rounded-2xl" id="income-setup-details" open>
       <summary class="cursor-pointer list-none p-5 flex justify-between items-center">
@@ -544,7 +1169,7 @@
       </div>
     </details>
 
-    <div class="card-dark p-5 rounded-2xl border-emerald-500/30">
+    <div id="cashflow-net-card" class="card-dark p-5 rounded-2xl border-emerald-500/30">
       <p class="text-xs font-semibold text-[#A38A7E]">MONEY LEFT AFTER BILLS</p>
       <p id="calc-net-remainder" class="text-3xl font-extrabold text-emerald-400 mt-1">$0</p>
       <p class="text-xs text-[#A38A7E] mt-1">about this much each month</p>
@@ -605,7 +1230,7 @@
       <button id="transaction-pro-upgrade" onclick="switchTab('pro')" class="hidden text-xs font-bold text-[#E2B887]">Upgrade to Pro for full history →</button>
     </div>
 
-    <section class="card-dark p-5 rounded-2xl space-y-4">
+    <section id="activity-summary-card" class="card-dark p-5 rounded-2xl space-y-4">
       <div>
         <p id="oneoff-month-title" class="text-xs font-semibold text-[#A38A7E] uppercase tracking-wider">This month</p>
         <h2 class="text-lg font-bold text-[#FDFBF7] mt-1">Monthly money summary</h2>
@@ -631,7 +1256,7 @@
       </div>
     </section>
 
-    <details class="card-dark rounded-2xl">
+    <details id="add-extra-details" class="card-dark rounded-2xl">
       <summary class="cursor-pointer list-none p-5 flex justify-between items-center">
         <div><h2 class="font-bold text-base text-[#FDFBF7]">Add an extra</h2><p class="text-xs text-[#A38A7E] mt-1">Record a one-time expense or income.</p></div>
       </summary>
@@ -679,16 +1304,29 @@
       <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">What are you saving for?</h1>
       <p class="text-xs text-[#A38A7E] mt-1">Add one thing at a time. We’ll show you a simple monthly plan.</p>
     </div>
-
-    <div class="card-dark p-4 rounded-2xl space-y-2">
-      <div class="flex justify-between text-sm font-semibold">
-        <span class="text-[#FDFBF7]">Money available each month</span>
-        <span id="plan-monthly-available" class="text-[#E2B887]">$0</span>
+    <div id="goal-budget-card" class="card-dark p-4 rounded-2xl space-y-3">
+      <div class="plan-budget-top grid grid-cols-2 items-end gap-3">
+        <div class="min-w-0">
+          <label for="plan-month-select" class="text-[11px] font-semibold text-[#A38A7E] block mb-1">Planning month</label>
+          <select id="plan-month-select" onchange="changePlanningMonth(this.value)" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-2.5"></select>
+        </div>
+        <div class="plan-available-panel min-w-0">
+          <span id="plan-available-label" class="text-[10px] leading-tight text-[#A38A7E]">Available this month</span>
+          <span id="plan-monthly-available" class="text-[#E2B887]">$0</span>
+        </div>
       </div>
+      <p id="plan-month-note" class="text-[11px] text-[#A38A7E]"></p>
       <div class="h-2 rounded-full bg-[#170F0B] overflow-hidden" aria-hidden="true">
         <div id="allocation-total-bar" class="h-full bg-brass rounded-full transition-all" style="width:0%"></div>
       </div>
       <p id="allocation-room-label" class="text-[11px] text-[#A38A7E]">This is what’s left after your regular expenses.</p>
+      <div class="plan-account-section">
+        <div class="flex items-center justify-between gap-3">
+          <label for="savings-account-balance" class="min-w-0 text-xs font-semibold text-[#FDFBF7]">Savings account balance ($)</label>
+          <input id="savings-account-balance" type="number" min="0" step="0.01" oninput="handleSavingsAccountInput(this.value)" class="w-32 max-w-[44%] bg-[#170F0B] border border-[#3D2A20] rounded-xl px-3 py-2 text-right text-sm font-bold text-[#FDFBF7]">
+        </div>
+        <p class="text-[10px] leading-relaxed text-[#A38A7E] mt-1.5">Shared by all goals; emergency fund first, then goal shares.</p>
+      </div>
     </div>
 
     <details class="card-dark rounded-2xl">
@@ -705,8 +1343,8 @@
       </div>
     </details>
 
-    <details class="card-dark rounded-2xl border-dashed border-brass/40" id="goal-add-details" open>
-      <summary onclick="handleAddGoalClick(event)" class="cursor-pointer list-none p-4 flex justify-between items-center">
+    <details class="card-dark rounded-2xl border-dashed border-brass/40" id="goal-add-details">
+      <summary class="cursor-pointer list-none p-4 flex justify-between items-center">
         <div><h3 id="goal-add-title" class="text-sm font-bold text-[#E2B887]">+ Add something to save for</h3><p id="goal-add-description" class="text-[11px] text-[#A38A7E] mt-1">For example: a car, trip, computer, or home.</p></div>
         <span id="goal-count-badge" class="text-[10px] text-[#A38A7E]">0/2 Free Slots</span>
       </summary>
@@ -716,8 +1354,7 @@
         <label class="text-[10px] text-[#A38A7E]">How much will it cost?<input type="text" inputmode="decimal" id="new-goal-cost" placeholder="$0" oninput="updateFormActions()" onblur="formatGoalAmount(this)" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full"></label>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <label class="text-[10px] text-[#A38A7E]">Already saved (optional)<input type="text" inputmode="decimal" id="new-goal-start" placeholder="$0" onblur="formatGoalAmount(this)" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full"></label>
-        <label class="text-[10px] text-[#A38A7E]">What kind of goal?<select id="new-goal-type" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full">
+        <label class="col-span-2 text-[10px] text-[#A38A7E]">What kind of goal?<select id="new-goal-type" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full">
           <option value="general" selected>Something else</option>
           <option value="car">Car</option>
           <option value="house">Home</option>
@@ -739,7 +1376,7 @@
       <!-- Rendered dynamically -->
     </div>
 
-    <details class="card-dark rounded-2xl border-emerald-500/30" id="emergency-fund-module" open>
+    <details class="card-dark rounded-2xl border-emerald-500/30" id="emergency-fund-module">
       <summary class="cursor-pointer list-none p-4">
         <div class="flex justify-between items-center gap-3">
           <div class="flex items-start gap-2">
@@ -753,7 +1390,7 @@
         </div>
       </summary>
       <div class="px-4 pb-4 space-y-4">
-        <p class="text-xs text-[#A38A7E]">A safety cushion can help with surprises like car repairs or a job change. Choose how many months of expenses you want to keep aside, or choose Off. While you build it, your other savings plans are paused. After it is full, they resume automatically.</p>
+        <p class="text-xs text-[#A38A7E]">A safety cushion can help with surprises like car repairs or a job change. Choose how many months of expenses you want to keep aside, or choose Off. It gets priority while you build it; any extra in the month it is filled goes to your other plans.</p>
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
             <label for="emergency-fund-target-months" class="text-[10px] text-[#A38A7E] block mb-1">How much cushion?</label>
@@ -765,10 +1402,6 @@
               <option value="6">6 months</option>
               <option value="custom">Custom</option>
             </select>
-          </div>
-          <div>
-            <label for="emergency-fund-saved" class="text-[10px] text-[#A38A7E] block mb-1">Already saved ($)</label>
-            <input id="emergency-fund-saved" type="number" min="0" step="0.01" oninput="handleEmergencyFundInput('startingSaved', this.value)" class="w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]">
           </div>
           <div id="emergency-fund-custom-months-field" class="hidden col-span-2">
             <label for="emergency-fund-custom-months" class="text-[10px] text-[#A38A7E] block mb-1">Custom months of expenses</label>
@@ -975,6 +1608,30 @@
     </section>
 
     <section class="card-dark p-5 rounded-2xl space-y-3">
+      <div>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Sounds</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Play soft sounds for taps and completed actions.</p>
+      </div>
+      <button type="button" id="sound-toggle" onclick="toggleSounds()" aria-pressed="true" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
+        Sounds on
+      </button>
+    </section>
+
+    <section class="card-dark p-5 rounded-2xl space-y-3">
+      <div>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Contribution amounts</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Choose whether to set monthly goal and retirement contributions as a percentage or a dollar amount.</p>
+      </div>
+      <label for="profile-allocation-mode" class="sr-only">Contribution input</label>
+      <select id="profile-allocation-mode" onchange="setAllocationMode(this.value)" aria-describedby="allocation-mode-description" class="w-full rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3 text-sm text-[#FDFBF7]">
+        <option value="percent">Percentage</option>
+        <option value="dollar">Dollar amount per month</option>
+      </select>
+      <p id="allocation-mode-description" class="text-[11px] text-[#A38A7E]">Dollar amounts are monthly targets and are adjusted to fit your available savings.</p>
+      <p id="profile-allocation-mode-error" class="hidden text-xs text-red-400" role="alert"></p>
+    </section>
+
+    <section class="card-dark p-5 rounded-2xl space-y-3">
       <h2 class="text-sm font-bold text-[#FDFBF7]">Your data</h2>
       <div class="flex justify-between gap-3 text-xs">
         <span class="text-[#A38A7E]">Savings goals</span>
@@ -998,12 +1655,36 @@
 
     <section class="card-dark p-5 rounded-2xl space-y-3">
       <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Pro test mode</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Preview Free and Pro features. This switch is for testing.</p>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Testing controls and app version information.</p>
       </div>
-      <button type="button" id="pro-test-toggle" onclick="toggleProTestMode()" aria-label="Switch to Pro test mode" aria-pressed="false" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
-        Switch to Pro test mode
+      <button type="button" id="developer-tools-unlock" onclick="openDeveloperAccessDialog()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
+        Unlock developer tools
       </button>
+      <p id="developer-access-status" class="text-[11px] text-[#A38A7E]" role="status">Locked</p>
+    </section>
+
+    <section id="developer-tools-panel" class="hidden card-dark p-5 rounded-2xl space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
+          <p class="text-xs text-[#A38A7E] mt-1">These controls are only unlocked for this visit.</p>
+        </div>
+        <button type="button" onclick="lockDeveloperTools()" class="rounded-lg border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Lock</button>
+      </div>
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-[#FDFBF7]">Startup animation</h3>
+        <p class="text-xs text-[#A38A7E]">Replay the opening screen and return to Home.</p>
+        <button type="button" onclick="replayStartupScreen()" class="w-full rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Preview startup screen</button>
+      </div>
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-[#FDFBF7]">Pro test mode</h3>
+        <p class="text-xs text-[#A38A7E]">Preview Free and Pro features. This switch is for testing.</p>
+        <button type="button" id="pro-test-toggle" onclick="toggleProTestMode()" aria-label="Switch to Pro test mode" aria-pressed="false" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
+          Switch to Pro test mode
+        </button>
+      </div>
+      <p id="profile-app-version" class="pb-2 text-center text-[11px] text-[#A38A7E]"></p>
     </section>
 
     <section class="rounded-2xl border border-red-900/70 bg-red-950/20 p-5 space-y-3">
@@ -1014,7 +1695,6 @@
       <button type="button" onclick="openDeleteAllDataDialog()" class="w-full rounded-xl border border-red-700 px-4 py-3 text-sm font-bold text-red-300">Delete all my data</button>
       <p id="delete-all-data-error" class="hidden text-xs text-red-300" role="alert"></p>
     </section>
-    <p id="profile-app-version" class="pb-2 text-center text-[11px] text-[#A38A7E]"></p>
   </main>
 
   <!-- ================= BOTTOM NAVIGATION BAR ================= -->
@@ -1044,8 +1724,26 @@
     </div>
   </dialog>
 
+  <dialog id="developer-password-dialog" class="goal-delete-dialog" aria-labelledby="developer-password-title">
+    <form onsubmit="unlockDeveloperTools(event)" class="space-y-4">
+      <div>
+        <h2 id="developer-password-title" class="text-lg font-bold">Developer access</h2>
+        <p class="mt-2 text-sm text-[#D7C6B8]">Enter the developer password to show testing controls.</p>
+      </div>
+      <div>
+        <label for="developer-password" class="mb-1 block text-xs font-semibold text-[#A38A7E]">Password</label>
+        <input id="developer-password" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3 text-sm text-[#FDFBF7]">
+      </div>
+      <p id="developer-password-error" class="hidden text-xs text-red-400" role="alert"></p>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeDeveloperAccessDialog()" class="flex-1 rounded-xl border border-[#806344] px-4 py-3 text-sm font-semibold text-[#FDFBF7]">Cancel</button>
+        <button type="submit" class="flex-1 rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
   <nav class="mobile-bottom-nav fixed bottom-0 left-0 right-0 w-full max-w-[640px] mx-auto bg-[#170F0B]/95 backdrop-blur-md border-t border-[#2A1C14] px-1 py-3 flex justify-around z-40">
-    <button onclick="switchTab('home')" id="nav-home" class="flex flex-1 flex-col items-center text-brass">
+    <button onclick="switchTab('home')" id="nav-home" class="flex flex-1 flex-col items-center accent-brass">
       <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
       <span class="text-[9px] font-semibold mt-0.5">Home</span>
     </button>
@@ -1057,9 +1755,11 @@
       <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-3 9h7l-6 11 2-9H6l7-11Z"/></svg>
       <span class="text-[9px] font-semibold mt-0.5">Squad</span>
     </button>
-    <button onclick="switchTab('oneoffs')" id="nav-oneoffs" class="flex flex-1 flex-col items-center text-[#A38A7E]">
-      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
-      <span class="text-[9px] font-semibold mt-0.5">Activity</span>
+    <button type="button" onclick="startQuickExpense()" id="nav-add-expense" aria-label="Add expense" class="-mt-5 flex flex-1 flex-col items-center justify-center accent-brass active:scale-95 transition-transform">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-brass text-[#170F0B] shadow-lg shadow-black/30 ring-4 ring-[#170F0B]">
+        <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span class="text-[9px] font-semibold mt-0.5">Add</span>
     </button>
     <button onclick="switchTab('cashflow')" id="nav-cashflow" class="flex flex-1 flex-col items-center text-[#A38A7E]">
       <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
@@ -1076,6 +1776,7 @@
 <script>
   let state = {
     isPro: false,
+    soundEnabled: true,
     profile: null,
     hysaRate: 4.5,
     chartHorizonYears: 3,
@@ -1119,7 +1820,6 @@
       targetMonths: 3,
       customTargetMonths: 3,
       useCustomTargetMonths: false,
-      startingSaved: 0,
       allocPercent: 0
     },
     retirement: {
@@ -1136,8 +1836,11 @@
   let homeChart = null;
   let retirementChart = null;
   let selectedOneOffMonth = null;
+  let selectedMonthKey = null;
   let editingTransactionId = null;
   let lastSavedAt = null;
+  let developerToolsUnlocked = false;
+  const developerToolsPassword = 'code';
   const storageKey = 'assetgoal_state_v13';
   const freeExpenseLimit = 3;
   const defaultColorScheme = 'mocha';
@@ -1170,19 +1873,19 @@
     white: {
       name: 'Vanilla Cloud',
       colors: {
-        '--theme-outer-bg': '#EAE1D2',
-        '--theme-app-bg': '#F5EFE4',
-        '--theme-card-bg': '#FFF9EF',
-        '--theme-border': '#DED2BE',
-        '--theme-border-subtle': '#E7DDCD',
-        '--theme-border-strong': '#A98B62',
-        '--theme-accent': '#8A5A20',
+        '--theme-outer-bg': '#E9EAEC',
+        '--theme-app-bg': '#F5F5F6',
+        '--theme-card-bg': '#FFFFFF',
+        '--theme-border': '#D9DADD',
+        '--theme-border-subtle': '#E8E9EB',
+        '--theme-border-strong': '#9A9DA3',
+        '--theme-accent': '#59616B',
         '--theme-accent-contrast': '#FFFFFF',
-        '--theme-text': '#30271D',
-        '--theme-text-soft': '#504536',
-        '--theme-muted': '#786B5B',
-        '--theme-gradient-from': '#E8D8BD',
-        '--theme-gradient-to': '#FFF9EF'
+        '--theme-text': '#2B2D31',
+        '--theme-text-soft': '#4B4F56',
+        '--theme-muted': '#5F646B',
+        '--theme-gradient-from': '#E4E6E9',
+        '--theme-gradient-to': '#FFFFFF'
       }
     },
     black: {
@@ -1284,6 +1987,54 @@
     return Math.max(0, (Number(goal.totalCost) || 0) * getGoalDownPercent(goal) / 100 + (Number(goal.extraCost) || 0));
   }
 
+  function getSharedSavingsDistribution() {
+    const accountBalance = Math.max(0, Number(state.balances.cashSavings) || 0);
+    const emergencyTarget = getEmergencyFundTarget();
+    const emergencyFund = state.emergencyFund.enabled && emergencyTarget > 0
+      ? Math.min(accountBalance, emergencyTarget)
+      : 0;
+    const goalBalances = new Map(state.goals.map(goal => [goal.id, 0]));
+    let remaining = accountBalance - emergencyFund;
+    let activeGoals = state.goals.filter(goal => getGoalSavingsTarget(goal) > 0);
+
+    while(remaining > 0 && activeGoals.length > 0) {
+      const totalAllocationPercent = activeGoals.reduce((total, goal) =>
+        total + getStoredGoalAllocationPercent(goal), 0);
+      if(totalAllocationPercent <= 0) break;
+
+      let allocated = 0;
+      let anyGoalReachedTarget = false;
+      activeGoals.forEach(goal => {
+        const current = goalBalances.get(goal.id) || 0;
+        const goalRemaining = Math.max(0, getGoalSavingsTarget(goal) - current);
+        const share = remaining * getStoredGoalAllocationPercent(goal) / totalAllocationPercent;
+        const amount = Math.min(goalRemaining, share);
+        if(share >= goalRemaining) anyGoalReachedTarget = true;
+        goalBalances.set(goal.id, current + amount);
+        allocated += amount;
+      });
+      if(allocated <= 0) break;
+
+      if(!anyGoalReachedTarget) {
+        remaining = 0;
+        break;
+      }
+      remaining = Math.max(0, remaining - allocated);
+      activeGoals = activeGoals.filter(goal =>
+        (goalBalances.get(goal.id) || 0) < getGoalSavingsTarget(goal));
+    }
+
+    return { emergencyFund, goalBalances, unallocated: remaining };
+  }
+
+  function getGoalStartingSaved(goal) {
+    return getSharedSavingsDistribution().goalBalances.get(goal.id) || 0;
+  }
+
+  function getEmergencyFundStartingSaved() {
+    return getSharedSavingsDistribution().emergencyFund;
+  }
+
   function getEmergencyFundTarget() {
     return state.totalExpenses * getEmergencyFundMonths();
   }
@@ -1297,32 +2048,167 @@
 
   function getEmergencyFundAllocationPercent() {
     const target = getEmergencyFundTarget();
-    const saved = Math.max(0, Number(state.emergencyFund.startingSaved) || 0);
+    const saved = getEmergencyFundStartingSaved();
     return target > 0 && saved < target ? 100 : 0;
   }
 
+  function getCurrentPeriodOtherAllocationAmount(allocationPercent) {
+    if(getEmergencyFundAllocationPercent() <= 0) {
+      return getCurrentPeriodInvestmentRoom() * allocationPercent / 100;
+    }
+
+    const room = getCurrentPeriodInvestmentRoom();
+    const saved = getEmergencyFundStartingSaved();
+    const emergencyRemaining = Math.max(0, getEmergencyFundTarget() - saved);
+    const surplus = Math.max(0, room - emergencyRemaining);
+    const totalAllocationPercent = state.goals.reduce((total, goal) =>
+      total + getStoredGoalAllocationPercent(goal), getStoredRetirementAllocationPercent());
+    return totalAllocationPercent > 0
+      ? surplus * allocationPercent / totalAllocationPercent
+      : 0;
+  }
+
+  function getCurrentPeriodEmergencyFundContribution() {
+    if(getEmergencyFundAllocationPercent() <= 0) return 0;
+    const saved = getEmergencyFundStartingSaved();
+    const remaining = Math.max(0, getEmergencyFundTarget() - saved);
+    return Math.min(getCurrentPeriodInvestmentRoom(), remaining);
+  }
+
+  function isEmergencyFundPriorityActiveForCurrentPeriod() {
+    return getEmergencyFundAllocationPercent() > 0 &&
+      getCurrentPeriodInvestmentRoom() <=
+        Math.max(0, getEmergencyFundTarget() - getEmergencyFundStartingSaved());
+  }
+
+  function isGoalPausedForEmergencyFund(goal) {
+    const target = getGoalSavingsTarget(goal);
+    return getEmergencyFundAllocationPercent() > 0 &&
+      (Number(goal.totalCost) || 0) > 0 &&
+      target > 0 &&
+      getGoalStartingSaved(goal) >= target;
+  }
+
   function getGoalAllocationPercent(goal) {
-    return getEmergencyFundAllocationPercent() > 0
-      ? 0
-      : Math.max(0, Number(goal.allocPercent) || 0);
+    const storedPercent = getStoredGoalAllocationPercent(goal);
+    if(getEmergencyFundAllocationPercent() <= 0) return storedPercent;
+    const room = getCurrentPeriodInvestmentRoom();
+    return room > 0
+      ? getCurrentPeriodOtherAllocationAmount(storedPercent) / room * 100
+      : 0;
+  }
+
+  function getAllocationMode() {
+    return state.profile?.goalAllocationMode === 'dollar' ? 'dollar' : 'percent';
   }
 
   function getStoredGoalAllocationPercent(goal) {
+    if(getAllocationMode() === 'dollar' &&
+      Object.prototype.hasOwnProperty.call(goal, 'allocAmount')) {
+      const monthlySavingsRoom = getMonthlySavingsRoom();
+      return monthlySavingsRoom > 0
+        ? Math.max(0, Number(goal.allocAmount) || 0) / monthlySavingsRoom * 100
+        : 0;
+    }
     return Math.max(0, Number(goal.allocPercent) || 0);
   }
 
-  function getRetirementAllocationPercent() {
-    return getEmergencyFundAllocationPercent() > 0
-      ? 0
-      : Math.max(0, Number(state.retirement.allocPercent) || 0);
+  function getStoredGoalAllocationAmount(goal) {
+    if(Object.prototype.hasOwnProperty.call(goal, 'allocAmount')) {
+      return Math.max(0, Number(goal.allocAmount) || 0);
+    }
+    return getMonthlySavingsRoom() * getStoredGoalAllocationPercent(goal) / 100;
   }
 
   function getStoredRetirementAllocationPercent() {
+    if(getAllocationMode() === 'dollar' &&
+      Object.prototype.hasOwnProperty.call(state.retirement, 'allocAmount')) {
+      const monthlySavingsRoom = getMonthlySavingsRoom();
+      return monthlySavingsRoom > 0
+        ? Math.max(0, Number(state.retirement.allocAmount) || 0) / monthlySavingsRoom * 100
+        : 0;
+    }
     return Math.max(0, Number(state.retirement.allocPercent) || 0);
+  }
+
+  function getStoredRetirementAllocationAmount() {
+    if(Object.prototype.hasOwnProperty.call(state.retirement, 'allocAmount')) {
+      return Math.max(0, Number(state.retirement.allocAmount) || 0);
+    }
+    return getMonthlySavingsRoom() * getStoredRetirementAllocationPercent() / 100;
+  }
+
+  function getRetirementAllocationPercent() {
+    const storedPercent = getStoredRetirementAllocationPercent();
+    if(getEmergencyFundAllocationPercent() <= 0) return storedPercent;
+    const room = getCurrentPeriodInvestmentRoom();
+    return room > 0
+      ? getCurrentPeriodOtherAllocationAmount(storedPercent) / room * 100
+      : 0;
   }
 
   function getMonthKey(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getSelectedMonthKey() {
+    return selectedMonthKey || getMonthKey(new Date());
+  }
+
+  function getPlanningMonths() {
+    return availableOneOffMonths();
+  }
+
+  function getSelectedMonthBudget() {
+    return ensureMonthlyBudget(getSelectedMonthKey());
+  }
+
+  function getSelectedMonthCashflow() {
+    const budget = getSelectedMonthBudget();
+    const monthNet = state.transactions.reduce((total, transaction) => {
+      if(transaction.date.slice(0, 7) !== getSelectedMonthKey()) return total;
+      const amount = Number(transaction.amount) || 0;
+      return total + (transaction.type === 'income' ? amount : -amount);
+    }, 0);
+    return budget.income - budget.fixedExpenses + monthNet;
+  }
+
+  function renderMonthSelectors() {
+    const months = getPlanningMonths();
+    const currentMonth = getMonthKey(new Date());
+    if(!months.includes(getSelectedMonthKey())) selectedMonthKey = currentMonth;
+    const selected = getSelectedMonthKey();
+    ['plan-month-select', 'cashflow-month-select'].forEach(id => {
+      const select = document.getElementById(id);
+      if(!select) return;
+      select.innerHTML = months.map(month =>
+        `<option value="${month}">${formatMonth(month)}${month === currentMonth ? ' (current)' : ''}</option>`
+      ).join('');
+      select.value = selected;
+    });
+    const historical = selected !== currentMonth;
+    const label = historical ? `${formatMonth(selected)} snapshot` : 'Current month';
+    const cashflowNote = document.getElementById('cashflow-month-note');
+    const planNote = document.getElementById('plan-month-note');
+    if(cashflowNote) cashflowNote.textContent = historical
+      ? 'This is a saved snapshot. Switch to the current month to edit income and bills.'
+      : 'Changes here update your current monthly plan.';
+    if(planNote) planNote.textContent = historical
+      ? `${label}. Goal settings remain shared across months.`
+      : 'After your plan and one-time activity.';
+    document.querySelectorAll('#tab-cashflow input, #tab-cashflow select, #tab-cashflow button').forEach(control => {
+      if(control.id === 'cashflow-month-select' || control.id === 'expense-limit-note') return;
+      control.disabled = historical;
+      control.classList.toggle('opacity-60', historical);
+    });
+  }
+
+  function changePlanningMonth(monthKey) {
+    if(!getPlanningMonths().includes(monthKey)) return;
+    selectedMonthKey = monthKey;
+    selectedOneOffMonth = monthKey;
+    setTransactionDateForMonth(monthKey);
+    renderApp();
   }
 
   function createMonthlyBudget() {
@@ -1408,6 +2294,27 @@
     return Math.ceil(Math.log((remaining * monthlyRate / monthlyContribution) + 1) / Math.log(1 + monthlyRate));
   }
 
+  function getGoalTimelineMonths(goal) {
+    const target = getGoalSavingsTarget(goal);
+    const remaining = Math.max(0, target - getGoalStartingSaved(goal));
+    const rate = (state.hysaRate / 100) / 12;
+    const goalContribution = getMonthlySavingsRoom() *
+      (getStoredGoalAllocationPercent(goal) / 100);
+    const goalMonths = estimateMonthsToGoal(remaining, goalContribution, rate);
+    if(getEmergencyFundAllocationPercent() <= 0) return goalMonths;
+
+    const emergencyRemaining = Math.max(0,
+      getEmergencyFundTarget() - getEmergencyFundStartingSaved());
+    const emergencyMonths = estimateMonthsToGoal(
+      emergencyRemaining,
+      getCurrentPeriodInvestmentRoom(),
+      rate
+    );
+    return Number.isFinite(goalMonths) && Number.isFinite(emergencyMonths)
+      ? emergencyMonths + Math.max(1, goalMonths)
+      : Infinity;
+  }
+
   function formatProjectionOffset(monthsFromNow) {
     if(monthsFromNow <= 0) return 'this month';
     const years = Math.floor(monthsFromNow / 12);
@@ -1437,68 +2344,120 @@
   function getTotalAllocationPercent(excludedGoalId = null, excludeRetirement = false, excludeEmergencyFund = false) {
     if(!excludeEmergencyFund && getEmergencyFundAllocationPercent() > 0) return 100;
     const goalPercent = state.goals.reduce((total, goal) =>
-      total + (goal.id === excludedGoalId ? 0 : Math.max(0, Number(goal.allocPercent) || 0)), 0);
-    const retirementPercent = excludeRetirement ? 0 : Math.max(0, Number(state.retirement.allocPercent) || 0);
+      total + (goal.id === excludedGoalId ? 0 : getStoredGoalAllocationPercent(goal)), 0);
+    const retirementPercent = excludeRetirement ? 0 : getStoredRetirementAllocationPercent();
     return goalPercent + retirementPercent;
   }
 
   function normalizeAllocationPercents() {
     state.goals.forEach(goal => {
-      goal.allocPercent = Math.max(0, Number(goal.allocPercent) || 0);
+      if(getAllocationMode() === 'dollar' &&
+        Object.prototype.hasOwnProperty.call(goal, 'allocAmount')) {
+        goal.allocAmount = Math.round(Math.max(0, Number(goal.allocAmount) || 0) * 100) / 100;
+      } else {
+        goal.allocPercent = Math.max(0, Number(goal.allocPercent) || 0);
+      }
     });
-    state.retirement.allocPercent = Math.max(0, Number(state.retirement.allocPercent) || 0);
+    if(getAllocationMode() === 'dollar' &&
+      Object.prototype.hasOwnProperty.call(state.retirement, 'allocAmount')) {
+      state.retirement.allocAmount =
+        Math.round(Math.max(0, Number(state.retirement.allocAmount) || 0) * 100) / 100;
+    } else {
+      state.retirement.allocPercent = Math.max(0, Number(state.retirement.allocPercent) || 0);
+    }
     state.emergencyFund.targetMonths = Math.min(6, Math.max(3, Number(state.emergencyFund.targetMonths) || 3));
     state.emergencyFund.customTargetMonths = Math.max(0, Math.floor(Number(state.emergencyFund.customTargetMonths) || 0));
     state.emergencyFund.enabled = state.emergencyFund.enabled !== false;
     state.emergencyFund.useCustomTargetMonths = Boolean(state.emergencyFund.useCustomTargetMonths);
-    state.emergencyFund.startingSaved = Math.max(0, Number(state.emergencyFund.startingSaved) || 0);
+    state.balances.cashSavings = Math.max(0, Number(state.balances.cashSavings) || 0);
     state.emergencyFund.allocPercent = Math.max(0, Number(state.emergencyFund.allocPercent) || 0);
     const total = getTotalAllocationPercent();
     if(total <= 100) return;
 
     const scale = 100 / total;
     state.goals.forEach(goal => {
-      goal.allocPercent = Math.floor(Math.max(0, Number(goal.allocPercent) || 0) * scale);
+      if(getAllocationMode() === 'dollar' &&
+        Object.prototype.hasOwnProperty.call(goal, 'allocAmount')) {
+        goal.allocAmount = Math.floor(Math.max(0, Number(goal.allocAmount) || 0) * scale * 100) / 100;
+      } else {
+        goal.allocPercent = Math.floor(Math.max(0, Number(goal.allocPercent) || 0) * scale);
+      }
     });
-    state.retirement.allocPercent =
-      Math.floor(Math.max(0, Number(state.retirement.allocPercent) || 0) * scale);
+    if(getAllocationMode() === 'dollar' &&
+      Object.prototype.hasOwnProperty.call(state.retirement, 'allocAmount')) {
+      state.retirement.allocAmount =
+        Math.floor(Math.max(0, Number(state.retirement.allocAmount) || 0) * scale * 100) / 100;
+    } else {
+      state.retirement.allocPercent =
+        Math.floor(Math.max(0, Number(state.retirement.allocPercent) || 0) * scale);
+    }
     if(getEmergencyFundAllocationPercent() > 0) {
       state.emergencyFund.allocPercent =
         Math.floor(Math.max(0, Number(state.emergencyFund.allocPercent) || 0) * scale);
     }
   }
 
+  function configureRetirementAllocationInput() {
+    const input = document.getElementById('ret-alloc-slider');
+    if(!input) return;
+    const dollarMode = getAllocationMode() === 'dollar';
+    input.type = dollarMode ? 'number' : 'range';
+    input.step = dollarMode ? '0.01' : '1';
+    input.className = dollarMode
+      ? 'w-full rounded-lg border border-[#3D2A20] bg-[#0F0A08] p-2 text-sm text-[#FDFBF7]'
+      : '';
+    input.oninput = () => handleRetirementInput(
+      dollarMode ? 'allocAmount' : 'allocPercent',
+      input.value
+    );
+  }
+
   function updateAllocationControls() {
-    const emergencyFundPriorityActive = getEmergencyFundAllocationPercent() > 0;
+    configureRetirementAllocationInput();
+    const emergencyFundPriorityActive = isEmergencyFundPriorityActiveForCurrentPeriod();
     const total = getTotalAllocationPercent();
     const remaining = Math.max(0, 100 - total);
     const totalLabel = document.getElementById('allocation-total-label');
     const totalBar = document.getElementById('allocation-total-bar');
     const roomLabel = document.getElementById('allocation-room-label');
     const availableEl = document.getElementById('plan-monthly-available');
+    updateSavingsAccountDisplay();
     if(totalLabel) totalLabel.innerText = `${Number(total.toFixed(2))}% allocated`;
-    if(availableEl) availableEl.innerText = `$${getCurrentPeriodInvestmentRoom().toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+    const selectedInvestmentRoom = Math.max(0, getSelectedMonthCashflow());
+    if(availableEl) availableEl.innerText = `$${selectedInvestmentRoom.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     if(totalBar) totalBar.style.width = `${Math.min(100, total)}%`;
     if(roomLabel) roomLabel.innerText = total > 0
-      ? `$${(getCurrentPeriodInvestmentRoom() * total / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} planned so far.`
+      ? `$${(selectedInvestmentRoom * total / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} planned so far.`
       : 'This is what’s left after your regular expenses.';
     state.goals.forEach(goal => {
       const percent = getGoalAllocationPercent(goal);
       const storedPercent = getStoredGoalAllocationPercent(goal);
       const availableForGoal = Math.min(100, 100 - getTotalAllocationPercent(goal.id, false, true));
-      const slider = document.getElementById(`goal-allocation-${goal.id}`);
+      const allocationInput = document.getElementById(`goal-allocation-${goal.id}`);
       const summary = document.getElementById(`goal-allocation-summary-${goal.id}`);
-      if(slider) {
-        slider.max = String(Math.max(storedPercent, availableForGoal));
-        slider.disabled = false;
+      if(allocationInput) {
+        if(getAllocationMode() === 'dollar') {
+          allocationInput.max = String(Math.max(
+            getStoredGoalAllocationAmount(goal),
+            getMonthlySavingsRoom() * availableForGoal / 100
+          ));
+          allocationInput.value = String(getStoredGoalAllocationAmount(goal));
+        } else {
+          allocationInput.max = String(Math.max(storedPercent, availableForGoal));
+          allocationInput.value = String(goal.allocPercent || 0);
+        }
+        allocationInput.disabled = false;
       }
       if(summary) {
         summary.innerText = emergencyFundPriorityActive
-        ? storedPercent > 0
-          ? 'Paused until your emergency fund is full. Your saved share starts automatically afterward.'
-          : 'Paused until your emergency fund is full. Set a share to start this plan afterward.'
-        : `$${Math.round(getCurrentPeriodInvestmentRoom() * percent / 100).toLocaleString()} available this month. ` +
-          `${Number(Math.max(0, availableForGoal - percent).toFixed(2))}% left for other plans.`;
+          ? storedPercent > 0
+            ? 'Paused until your emergency fund is full. Your saved share starts automatically afterward.'
+            : 'Paused until your emergency fund is full. Set a share to start this plan afterward.'
+          : getAllocationMode() === 'dollar'
+            ? `$${formatGoalAmountValue(getStoredGoalAllocationAmount(goal))}/mo planned. ` +
+              `$${formatGoalAmountValue(getMonthlySavingsRoom() * Math.max(0, availableForGoal - storedPercent) / 100)}/mo left for other plans.`
+            : `$${Math.round(getCurrentPeriodInvestmentRoom() * percent / 100).toLocaleString()} available this month. ` +
+              `${Number(Math.max(0, availableForGoal - percent).toFixed(2))}% left for other plans.`;
         summary.classList.toggle('text-red-300', emergencyFundPriorityActive);
         summary.classList.toggle('text-[#A38A7E]', !emergencyFundPriorityActive);
       }
@@ -1510,7 +2469,16 @@
     const retirementSlider = document.getElementById('ret-alloc-slider');
     const retirementSummary = document.getElementById('ret-allocation-summary');
     if(retirementSlider) {
-      retirementSlider.max = String(Math.max(storedRetirementPercent, availableForRetirement));
+      if(getAllocationMode() === 'dollar') {
+        retirementSlider.max = String(Math.max(
+          getStoredRetirementAllocationAmount(),
+          getMonthlySavingsRoom() * availableForRetirement / 100
+        ));
+        retirementSlider.value = String(getStoredRetirementAllocationAmount());
+      } else {
+        retirementSlider.max = String(Math.max(storedRetirementPercent, availableForRetirement));
+        retirementSlider.value = String(state.retirement.allocPercent || 0);
+      }
       retirementSlider.disabled = false;
     }
     if(retirementSummary) {
@@ -1520,8 +2488,11 @@
           : 'Paused until your emergency fund is full. Set a share to start retirement afterward.'
         : retirementPercent === 0
           ? 'Retirement contributions are turned off.'
-          : `$${Math.round(getCurrentPeriodInvestmentRoom() * retirementPercent / 100).toLocaleString()} available this month. ` +
-            `${Number(Math.max(0, availableForRetirement - retirementPercent).toFixed(2))}% left for other plans.`;
+          : getAllocationMode() === 'dollar'
+            ? `$${formatGoalAmountValue(getStoredRetirementAllocationAmount())}/mo planned. ` +
+              `$${formatGoalAmountValue(getMonthlySavingsRoom() * Math.max(0, availableForRetirement - storedRetirementPercent) / 100)}/mo left for other plans.`
+            : `$${Math.round(getCurrentPeriodInvestmentRoom() * retirementPercent / 100).toLocaleString()} available this month. ` +
+              `${Number(Math.max(0, availableForRetirement - retirementPercent).toFixed(2))}% left for other plans.`;
       retirementSummary.classList.toggle('text-red-300', emergencyFundPriorityActive);
       retirementSummary.classList.toggle('text-[#A38A7E]', !emergencyFundPriorityActive);
     }
@@ -1543,6 +2514,7 @@
       try {
         const parsed = JSON.parse(saved);
         state.isPro = parsed.isPro || false;
+        state.soundEnabled = parsed.soundEnabled !== false;
         lastSavedAt = typeof parsed.lastSavedAt === 'string' ? parsed.lastSavedAt : null;
         if(parsed.profile && typeof parsed.profile.name === 'string' &&
           typeof parsed.profile.createdAt === 'string') {
@@ -1662,7 +2634,16 @@
         if(parsed.squadGoalId !== undefined && parsed.squadGoalId !== null) {
           state.squadGoalId = parsed.squadGoalId;
         }
+        const hasLegacySavedAmounts = Object.prototype.hasOwnProperty.call(state.emergencyFund, 'startingSaved') ||
+          state.goals.some(goal => Object.prototype.hasOwnProperty.call(goal, 'startingSaved'));
+        state.balances.cashSavings = Math.max(0, Number(state.balances.cashSavings) || 0) +
+          Math.max(0, Number(state.emergencyFund.startingSaved) || 0) +
+          state.goals.reduce((total, goal) =>
+            total + Math.max(0, Number(goal.startingSaved) || 0), 0);
+        delete state.emergencyFund.startingSaved;
+        state.goals.forEach(goal => delete goal.startingSaved);
         normalizeAllocationPercents();
+        if(hasLegacySavedAmounts) saveData();
       } catch(e) { console.error(e); }
     }
   }
@@ -1671,6 +2652,7 @@
     lastSavedAt = new Date().toISOString();
     const serialized = JSON.stringify({
       isPro: state.isPro,
+      soundEnabled: state.soundEnabled,
       lastSavedAt,
       profile: state.profile,
       hysaRate: state.hysaRate,
@@ -1704,9 +2686,11 @@
     const nameInput = document.getElementById('profile-name');
     const createdDate = document.getElementById('profile-created-date');
     document.getElementById('profile-app-version').textContent = `AssetGoal version ${APP_VERSION}`;
+    updateSoundToggle();
     applyColorScheme();
     renderColorSchemeControl();
     const showSquad = Boolean(state.profile?.showSquad);
+    document.getElementById('profile-allocation-mode').value = getAllocationMode();
     const squadNav = document.getElementById('nav-squad');
     const squadVisible = showSquad && Boolean(state.profile);
     squadNav.classList.toggle('hidden', !squadVisible);
@@ -1753,6 +2737,49 @@
     state.profile.lastCheckInMonth = getMonthKey(new Date());
     saveData();
     renderProfile();
+    playAppSound('success');
+  }
+
+  function setAllocationMode(mode) {
+    if(!['percent', 'dollar'].includes(mode) || !state.profile) return;
+    const previousGoals = state.goals.map(goal => ({ ...goal }));
+    const previousRetirement = { ...state.retirement };
+    const previousMode = getAllocationMode();
+    const monthlySavingsRoom = getMonthlySavingsRoom();
+
+    if(mode === 'dollar' && previousMode !== 'dollar') {
+      state.goals.forEach(goal => {
+        goal.allocAmount = Math.round(monthlySavingsRoom * getStoredGoalAllocationPercent(goal)) / 100;
+      });
+      state.retirement.allocAmount =
+        Math.round(monthlySavingsRoom * getStoredRetirementAllocationPercent()) / 100;
+    } else if(mode === 'percent' && previousMode !== 'percent' && monthlySavingsRoom > 0) {
+      state.goals.forEach(goal => {
+        goal.allocPercent = getStoredGoalAllocationAmount(goal) / monthlySavingsRoom * 100;
+      });
+      state.retirement.allocPercent =
+        getStoredRetirementAllocationAmount() / monthlySavingsRoom * 100;
+    }
+    state.profile.goalAllocationMode = mode;
+
+    try {
+      saveData();
+    } catch(storageError) {
+      state.goals = previousGoals;
+      state.retirement = previousRetirement;
+      state.profile.goalAllocationMode = previousMode;
+      console.error('Unable to save the contribution preference.', storageError);
+      const error = document.getElementById('profile-allocation-mode-error');
+      error.textContent = 'We couldn’t save this preference in your browser. Check your browser storage settings and try again.';
+      error.classList.remove('hidden');
+      renderProfile();
+      return;
+    }
+
+    document.getElementById('profile-allocation-mode-error').classList.add('hidden');
+    renderProfile();
+    renderGoalsList();
+    updateSummaryDisplays();
   }
 
   function exportAppData() {
@@ -1858,17 +2885,17 @@
     rows.push(['Monthly payments', Number(state.debt.monthlyPayments) || 0, 'Minimum payments']);
     rows.push(['Total balance', Number(state.debt.totalBalance) || 0, 'Current balance']);
     rows.push(['Average interest rate', Number(state.debt.averageRate) || 0, 'Percent']);
-    rows.push([], ['GOALS'], ['Goal', 'Target amount', 'Already saved', 'Target date']);
+    rows.push([], ['GOALS'], ['Goal', 'Target amount', 'Allocated from shared savings', 'Target date']);
     state.goals.forEach(goal => rows.push([
       goal.name,
       getGoalSavingsTarget(goal),
-      Number(goal.startingSaved) || 0,
+      getGoalStartingSaved(goal),
       goal.targetDate || ''
     ]));
     rows.push([], ['BALANCES'], ['Item', 'Amount']);
-    rows.push(['Cash savings', Number(state.balances.cashSavings) || 0]);
+    rows.push(['Shared savings account', Number(state.balances.cashSavings) || 0]);
     rows.push(['Retirement savings', Number(state.balances.retirementSavings) || 0]);
-    rows.push(['Emergency fund', Number(state.emergencyFund.startingSaved) || 0]);
+    rows.push(['Emergency fund (included in shared savings)', getEmergencyFundStartingSaved()]);
     rows.push(['Emergency fund target months', getEmergencyFundMonths()]);
     rows.push([], ['ACTIVITY BY MONTH'], ['Month', 'Date', 'Type', 'Description', 'Amount']);
     state.transactions
@@ -2054,11 +3081,51 @@
   }
 
   function toggleProTestMode() {
-    if(isSetupGuideActive()) return;
+    if(!developerToolsUnlocked || isSetupGuideActive()) return;
     state.isPro = !state.isPro;
     saveData();
     renderApp();
     updateProTestToggle();
+  }
+
+  function openDeveloperAccessDialog() {
+    const error = document.getElementById('developer-password-error');
+    error.classList.add('hidden');
+    error.textContent = '';
+    document.getElementById('developer-password').value = '';
+    document.getElementById('developer-password-dialog').showModal();
+    document.getElementById('developer-password').focus();
+  }
+
+  function closeDeveloperAccessDialog() {
+    const dialog = document.getElementById('developer-password-dialog');
+    if(dialog.open) dialog.close();
+  }
+
+  function unlockDeveloperTools(event) {
+    event.preventDefault();
+    const input = document.getElementById('developer-password');
+    const error = document.getElementById('developer-password-error');
+    if(input.value !== developerToolsPassword) {
+      error.textContent = 'That password is not correct. Try again.';
+      error.classList.remove('hidden');
+      input.value = '';
+      input.focus();
+      return;
+    }
+
+    developerToolsUnlocked = true;
+    document.getElementById('developer-tools-panel').classList.remove('hidden');
+    document.getElementById('developer-tools-unlock').classList.add('hidden');
+    document.getElementById('developer-access-status').textContent = 'Unlocked for this visit';
+    closeDeveloperAccessDialog();
+  }
+
+  function lockDeveloperTools() {
+    developerToolsUnlocked = false;
+    document.getElementById('developer-tools-panel').classList.add('hidden');
+    document.getElementById('developer-tools-unlock').classList.remove('hidden');
+    document.getElementById('developer-access-status').textContent = 'Locked';
   }
 
   function isSetupGuideActive() {
@@ -2127,7 +3194,7 @@
       button.classList.toggle('cursor-not-allowed', disabled);
     });
 
-    ['header-pro-btn', 'pro-test-toggle'].forEach(id => {
+    ['header-pro-btn', 'pro-test-toggle', 'nav-add-expense'].forEach(id => {
       const button = document.getElementById(id);
       const disabled = locked;
       button.disabled = disabled;
@@ -2148,6 +3215,7 @@
     if(setupInProgress && !allowDuringSetup &&
       currentTab?.id !== `tab-${tabId}` &&
       tabId !== 'pro' && tabId !== setupTabId) return;
+    if(currentTab?.id === 'tab-profile' && tabId !== 'profile') lockDeveloperTools();
 
     if(tabId === 'pro' && currentTab && currentTab.id !== 'tab-pro') {
       document.getElementById('tab-pro').dataset.returnTabId = currentTab.id.replace('tab-', '');
@@ -2157,7 +3225,7 @@
       document.getElementById(`tab-${t}`).classList.add('hidden');
       const navBtn = document.getElementById(`nav-${t}`);
       if(navBtn) {
-        navBtn.classList.remove('text-brass');
+        navBtn.classList.remove('accent-brass');
         navBtn.classList.add('text-[#A38A7E]');
       }
     });
@@ -2173,21 +3241,48 @@
       setupGuide.classList.remove('hidden');
       delete proTab.dataset.setupGuideSuspended;
     }
-    if(swipeDirection) {
-      const animationClass = swipeDirection === 'left' ? 'tab-swipe-in-from-right' : 'tab-swipe-in-from-left';
-      activeTab.classList.remove('tab-swipe-in-from-right', 'tab-swipe-in-from-left');
-      void activeTab.offsetWidth;
-      activeTab.classList.add(animationClass);
-      setTimeout(() => activeTab.classList.remove(animationClass), 360);
-    }
     if(tabId === 'squad') renderSquad();
     const activeNav = document.getElementById(`nav-${tabId}`);
     if(activeNav) {
       activeNav.classList.remove('text-[#A38A7E]');
-      activeNav.classList.add('text-brass');
+      activeNav.classList.add('accent-brass');
     }
     renderApp();
     window.scrollTo(0, 0);
+    const animationClasses = [
+      'tab-page-enter',
+      'tab-swipe-in-from-right',
+      'tab-swipe-in-from-left'
+    ];
+    activeTab.classList.remove(...animationClasses);
+    void activeTab.offsetWidth;
+    const animationClass = swipeDirection === 'left'
+      ? 'tab-swipe-in-from-right'
+      : swipeDirection === 'right'
+        ? 'tab-swipe-in-from-left'
+        : 'tab-page-enter';
+    activeTab.classList.add(animationClass);
+    setTimeout(() => activeTab.classList.remove(...animationClasses), 700);
+  }
+
+  function startQuickExpense() {
+    if(isSetupInProgress()) return;
+    const currentMonth = getMonthKey(new Date());
+    if(selectedOneOffMonth !== currentMonth) changeTransactionMonth(currentMonth);
+    switchTab('oneoffs');
+    const addExtraDetails = document.getElementById('add-extra-details');
+    addExtraDetails.open = true;
+    document.getElementById('transaction-type').value = 'expense';
+    setTransactionDateForMonth(currentMonth);
+    updateFormActions();
+    const amountInput = document.getElementById('transaction-amount');
+    requestAnimationFrame(() => {
+      amountInput.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center'
+      });
+      amountInput.focus({ preventScroll: true });
+    });
   }
 
   function returnFromPro() {
@@ -2254,6 +3349,13 @@
       `Step ${stepIndex + 1} of ${setupGuideSteps.length}`;
     document.getElementById('setup-guide-title').textContent = step.title;
     document.getElementById('setup-guide-copy').textContent = step.copy;
+    const setupSummary = document.getElementById('setup-guide-summary');
+    if(setupSummary) {
+      const incomeStatus = Number(state.monthlyIncome) > 0 ? 'Income complete' : 'Income next';
+      const billsStatus = state.expenses.some(expense => Number(expense.amount) > 0) ? 'Bills complete' : 'Bills optional';
+      const goalStatus = state.goals.length > 0 ? 'Goal complete' : 'Goal next';
+      setupSummary.textContent = `${incomeStatus} · ${billsStatus} · ${goalStatus}`;
+    }
     const nextButton = document.getElementById('setup-guide-next');
     nextButton.textContent = step.id === 'goal' ? 'Finish setup' : 'Next';
     document.getElementById('setup-guide').classList.remove('hidden');
@@ -2625,6 +3727,7 @@
     renderOneOffs();
     updateSummaryDisplays();
     updateFormActions();
+    playAppSound('success');
   }
 
   function deleteOneOffTransaction(id) {
@@ -2684,6 +3787,7 @@
     saveData();
     renderApp();
     updateFormActions();
+    playAppSound('success');
     updateSetupGuideActions();
   }
 
@@ -2804,6 +3908,14 @@
       goal.allocPercent = Math.min(available, Math.max(0, Number(goal[field]) || 0));
       const slider = document.getElementById(`goal-allocation-${goalId}`);
       if(slider) slider.value = String(goal.allocPercent);
+    } else if(field === 'allocAmount') {
+      const availablePercent = Math.max(0, 100 - getTotalAllocationPercent(goalId, false, true));
+      const availableAmount = getMonthlySavingsRoom() * availablePercent / 100;
+      goal.allocAmount = Math.round(Math.min(availableAmount, Math.max(0, Number(goal[field]) || 0)) * 100) / 100;
+      if(getMonthlySavingsRoom() > 0) {
+        goal.allocPercent = goal.allocAmount / getMonthlySavingsRoom() * 100;
+      }
+      if(input) input.value = String(goal.allocAmount);
     }
     saveData();
     updateSummaryDisplays();
@@ -2830,9 +3942,10 @@
     const loanEl = document.getElementById(`loan-${goalId}`);
     const allocValEl = document.getElementById(`val-${goalId}-allocPercent`);
     const deadlineEl = document.getElementById(`deadline-${goalId}`);
+    const homeTimeEl = document.getElementById(`home-time-${goalId}`);
 
     const totalCost = parseFloat(goal.totalCost) || 0;
-    const startingSaved = parseFloat(goal.startingSaved) || 0;
+    const startingSaved = getGoalStartingSaved(goal);
     const allocPercent = getGoalAllocationPercent(goal);
     const interestRate = parseFloat(goal.interestRate) || 0;
     const loanTermMonths = parseFloat(goal.loanTermMonths) || 0;
@@ -2840,13 +3953,17 @@
     const targetDown = getGoalSavingsTarget(goal);
     const remaining = Math.max(0, targetDown - startingSaved);
     const monthlyAlloc = getCurrentPeriodInvestmentRoom() * (allocPercent / 100);
-    const recurringAlloc = getMonthlySavingsRoom() * (allocPercent / 100);
-    if(allocValEl) allocValEl.innerText = getEmergencyFundAllocationPercent() > 0
-      ? `${getStoredGoalAllocationPercent(goal)}% · Paused`
-      : `${getStoredGoalAllocationPercent(goal)}%`;
-    const r = (state.hysaRate / 100) / 12;
+    if(allocValEl) {
+      const allocationValue = getAllocationMode() === 'dollar'
+        ? `$${formatGoalAmountValue(getStoredGoalAllocationAmount(goal))}/mo`
+        : `${getStoredGoalAllocationPercent(goal)}%`;
+      allocValEl.innerText = isEmergencyFundPriorityActiveForCurrentPeriod()
+        ? `${allocationValue} · Paused`
+        : allocationValue;
+    }
 
-    const monthsToGoal = estimateMonthsToGoal(remaining, recurringAlloc, r);
+    const monthsToGoal = getGoalTimelineMonths(goal);
+    if(homeTimeEl) homeTimeEl.innerText = formatGoalTimeline(monthsToGoal);
     const contributionEl = document.getElementById(`contribution-${goalId}`);
     if(contributionEl) contributionEl.innerText = `$${Math.round(monthlyAlloc).toLocaleString()}/mo`;
     const homeContributionEl = document.getElementById(`home-monthly-contribution-${goalId}`);
@@ -2882,6 +3999,15 @@
       const available = Math.max(0, 100 - getTotalAllocationPercent(null, true, true));
       state.retirement.allocPercent = Math.min(available, Math.max(0, Number(state.retirement.allocPercent) || 0));
       document.getElementById('ret-alloc-slider').value = String(state.retirement.allocPercent);
+    } else if(field === 'allocAmount') {
+      const availablePercent = Math.max(0, 100 - getTotalAllocationPercent(null, true, true));
+      const availableAmount = getMonthlySavingsRoom() * availablePercent / 100;
+      state.retirement.allocAmount =
+        Math.round(Math.min(availableAmount, Math.max(0, Number(state.retirement.allocAmount) || 0)) * 100) / 100;
+      if(getMonthlySavingsRoom() > 0) {
+        state.retirement.allocPercent = state.retirement.allocAmount / getMonthlySavingsRoom() * 100;
+      }
+      document.getElementById('ret-alloc-slider').value = String(state.retirement.allocAmount);
     }
     saveData();
     updateSummaryDisplays();
@@ -2907,8 +4033,6 @@
       if(String(rawVal).trim() !== '' && value >= 0) {
         state.emergencyFund.customTargetMonths = Math.floor(value);
       }
-    } else if(field === 'startingSaved') {
-      state.emergencyFund.startingSaved = Math.max(0, value);
     } else if(field === 'allocPercent') {
       const available = Math.max(0, 100 - getTotalAllocationPercent(null, false, true));
       state.emergencyFund.allocPercent = Math.min(available, Math.max(0, value));
@@ -2917,19 +4041,32 @@
     updateSummaryDisplays();
   }
 
+  function handleSavingsAccountInput(rawVal) {
+    const parsedValue = Number(rawVal);
+    state.balances.cashSavings = Math.max(0, Number.isFinite(parsedValue) ? parsedValue : 0);
+    saveData();
+    updateSummaryDisplays();
+  }
+
+  function updateSavingsAccountDisplay() {
+    const input = document.getElementById('savings-account-balance');
+    if(input && document.activeElement !== input) {
+      input.value = String(state.balances.cashSavings ?? 0);
+    }
+  }
+
   function updateEmergencyFundDisplay() {
     const targetMonthsInput = document.getElementById('emergency-fund-target-months');
     const customMonthsField = document.getElementById('emergency-fund-custom-months-field');
     const customMonthsInput = document.getElementById('emergency-fund-custom-months');
-    const savedInput = document.getElementById('emergency-fund-saved');
-    if(!targetMonthsInput || !customMonthsField || !customMonthsInput || !savedInput) return;
+    if(!targetMonthsInput || !customMonthsField || !customMonthsInput) return;
 
     const targetMonths = getEmergencyFundMonths();
     const target = getEmergencyFundTarget();
-    const saved = Math.max(0, Number(state.emergencyFund.startingSaved) || 0);
+    const saved = getEmergencyFundStartingSaved();
     const remaining = Math.max(0, target - saved);
     const allocationPercent = getEmergencyFundAllocationPercent();
-    const monthlyAllocation = getCurrentPeriodInvestmentRoom() * (allocationPercent / 100);
+    const monthlyAllocation = getCurrentPeriodEmergencyFundContribution();
     const recurringAllocation = getMonthlySavingsRoom() * (allocationPercent / 100);
     const monthsToTarget = estimateMonthsToGoal(remaining, recurringAllocation, (state.hysaRate / 100) / 12);
     const progress = target > 0 ? Math.min(100, saved / target * 100) : 0;
@@ -2947,7 +4084,6 @@
     if(document.activeElement !== customMonthsInput) {
       customMonthsInput.value = String(state.emergencyFund.customTargetMonths);
     }
-    if(document.activeElement !== savedInput) savedInput.value = String(state.emergencyFund.startingSaved ?? 0);
     document.getElementById('emergency-fund-target-summary').innerText = !state.emergencyFund.enabled
       ? 'Emergency fund turned off'
       : `${targetMonths} months of expenses · $${Math.round(target).toLocaleString()} target`;
@@ -3013,12 +4149,15 @@
     if(homeRetMonthly) homeRetMonthly.innerText = `$${Math.round(retMonthlyPmt).toLocaleString()}`;
     if(rateVal) rateVal.innerText = `${ret.returnRate || 0}% APY`;
     if(allocVal) {
-      allocVal.innerText = getEmergencyFundAllocationPercent() > 0
-        ? `${storedRetirementPercent}% · Paused`
+      const allocationValue = getAllocationMode() === 'dollar'
+        ? `$${formatGoalAmountValue(getStoredRetirementAllocationAmount())}/mo`
         : `${storedRetirementPercent}%`;
-      allocVal.classList.toggle('text-red-300', getEmergencyFundAllocationPercent() > 0);
-      allocVal.classList.toggle('text-emerald-400', getEmergencyFundAllocationPercent() === 0);
-      allocVal.classList.toggle('uppercase', getEmergencyFundAllocationPercent() > 0);
+      allocVal.innerText = isEmergencyFundPriorityActiveForCurrentPeriod()
+        ? `${allocationValue} · Paused`
+        : allocationValue;
+      allocVal.classList.toggle('text-red-300', isEmergencyFundPriorityActiveForCurrentPeriod());
+      allocVal.classList.toggle('text-emerald-400', !isEmergencyFundPriorityActiveForCurrentPeriod());
+      allocVal.classList.toggle('uppercase', isEmergencyFundPriorityActiveForCurrentPeriod());
     }
 
     const currAge = parseFloat(ret.currAge) || 20;
@@ -3070,13 +4209,6 @@
     deleteGoal(goal.id);
   }
 
-  function handleAddGoalClick(event) {
-    if(!state.isPro && state.goals.length >= 2) {
-      event.preventDefault();
-      switchTab('pro');
-    }
-  }
-
   function addCustomGoal() {
     if(!state.isPro && state.goals.length >= 2) {
       switchTab('pro');
@@ -3085,7 +4217,6 @@
 
     const name = document.getElementById('new-goal-name').value.trim() || 'Custom Asset';
     const cost = parseFloat(document.getElementById('new-goal-cost').value.replace(/,/g, '')) || 15000;
-    const start = parseFloat(document.getElementById('new-goal-start').value.replace(/,/g, '')) || 0;
     const type = document.getElementById('new-goal-type').value;
     const targetDate = document.getElementById('new-goal-date').value;
     const monthlyOwnershipCost = Math.max(0, Number(document.getElementById('new-goal-monthly-cost')?.value) || 0);
@@ -3104,7 +4235,6 @@
       targetDate,
       monthlyOwnershipCost,
       extraCost,
-      startingSaved: start,
       downPercent: typeSettings.downPercent,
       loanTermMonths: typeSettings.loanTermMonths,
       interestRate: typeSettings.interestRate,
@@ -3113,7 +4243,6 @@
 
     document.getElementById('new-goal-name').value = '';
     document.getElementById('new-goal-cost').value = '';
-    document.getElementById('new-goal-start').value = '';
     document.getElementById('new-goal-date').value = '';
     if(document.getElementById('new-goal-monthly-cost')) document.getElementById('new-goal-monthly-cost').value = '';
     document.getElementById('new-goal-extra-cost').value = '';
@@ -3122,6 +4251,7 @@
     updateFormActions();
     updateSetupGuideActions();
     if(state.profile?.setupStep === 'goal') startSetupGuide('goal');
+    playAppSound('success');
   }
 
   function calculateMonthlyLoanPayment(principal, annualRate, termMonths) {
@@ -3148,16 +4278,27 @@
     saveData();
     switchTab('home');
     updateProTestToggle();
+    playAppSound('success');
   }
 
   function updateSummaryDisplays() {
-    document.getElementById('home-monthly-income').innerText = `$${state.monthlyIncome.toLocaleString()}`;
+    const selectedBudget = getSelectedMonthBudget();
+    const selectedCashflow = getSelectedMonthCashflow();
+    const selectedMonth = getSelectedMonthKey();
+    const currentMonth = getMonthKey(new Date());
+    const selectedExpenses = selectedBudget.fixedExpenses;
+    document.getElementById('home-monthly-income').innerText = `$${selectedBudget.income.toLocaleString()}`;
     document.getElementById('calc-monthly-income').innerText = `$${state.monthlyIncome.toLocaleString()}`;
     document.getElementById('calc-summary-monthly-income').innerText = `$${state.monthlyIncome.toLocaleString()}`;
-    document.getElementById('home-monthly-expenses').innerText = `$${state.totalExpenses.toLocaleString()}`;
+    document.getElementById('home-monthly-expenses').innerText = `$${selectedExpenses.toLocaleString()}`;
     document.getElementById('calc-total-expenses').innerText = `$${state.totalExpenses.toLocaleString()}`;
-    const currentCashflow = state.currentMonthCashflow;
-    const plannedSavings = getCurrentPeriodInvestmentRoom() * Math.min(100, getTotalAllocationPercent()) / 100;
+    const currentCashflow = selectedCashflow;
+    const plannedSavings = getEmergencyFundAllocationPercent() > 0
+      ? getCurrentPeriodEmergencyFundContribution() +
+        state.goals.reduce((total, goal) =>
+          total + getCurrentPeriodOtherAllocationAmount(getStoredGoalAllocationPercent(goal)), 0) +
+        getCurrentPeriodOtherAllocationAmount(getStoredRetirementAllocationPercent())
+      : getCurrentPeriodInvestmentRoom() * Math.min(100, getTotalAllocationPercent()) / 100;
     const safeToSpendEl = document.getElementById('home-safe-to-spend');
     if(safeToSpendEl) {
       const safeToSpend = Math.max(0, currentCashflow - plannedSavings);
@@ -3167,12 +4308,18 @@
     const currentCashflowEl = document.getElementById('home-net-cashflow');
     currentCashflowEl.innerText = `${currentCashflow < 0 ? '−' : ''}$${Math.abs(currentCashflow).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     currentCashflowEl.className = `text-3xl font-black mt-0.5 ${currentCashflow < 0 ? 'text-red-400' : 'text-[#E2B887]'}`;
+    const homeMonthLabel = document.getElementById('home-month-label');
+    if(homeMonthLabel) homeMonthLabel.innerText = `Money left in ${formatMonth(selectedMonth)}`;
+    const planAvailableLabel = document.getElementById('plan-available-label');
+    if(planAvailableLabel) planAvailableLabel.innerText = `Available in ${formatMonth(selectedMonth)}`;
+    const planAvailable = document.getElementById('plan-monthly-available');
+    if(planAvailable) planAvailable.innerText = `$${Math.max(0, selectedCashflow).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     const recurringRemainderEl = document.getElementById('calc-net-remainder');
     recurringRemainderEl.innerText = `${state.netCashflow < 0 ? '−' : ''}$${Math.abs(state.netCashflow).toLocaleString()}`;
     recurringRemainderEl.className = `text-3xl font-extrabold mt-1 ${state.netCashflow < 0 ? 'text-red-400' : 'text-emerald-400'}`;
     const oneOffNet = getCurrentMonthOneOffNet();
     const oneOffTotal = document.getElementById('home-oneoff-total');
-    oneOffTotal.innerHTML = `${oneOffNet > 0 ? '+' : oneOffNet < 0 ? '−' : ''}$${Math.abs(oneOffNet).toLocaleString(undefined, { maximumFractionDigits: 2 })} <span class="text-[#A38A7E]">›</span>`;
+    oneOffTotal.innerHTML = `${oneOffNet > 0 ? '+' : oneOffNet < 0 ? '−' : ''}$${Math.abs(oneOffNet).toLocaleString(undefined, { maximumFractionDigits: 2 })} <span>›</span>`;
     oneOffTotal.className = `font-bold ${oneOffNet > 0 ? 'text-emerald-400' : oneOffNet < 0 ? 'text-red-400' : 'text-[#FDFBF7]'}`;
     
     const months = state.chartHorizonYears * 12;
@@ -3212,10 +4359,10 @@
     warning.classList.toggle('hidden', warnings.length === 0);
     renderSpendingBreakdown();
     renderRecommendation();
-    state.goals.forEach(goal => recalculateGoalCard(goal.id));
     recalculateRetirementModule();
     updateAllocationControls();
     renderChart();
+    state.goals.forEach(goal => recalculateGoalCard(goal.id));
   }
 
   function renderSpendingBreakdown() {
@@ -3248,10 +4395,10 @@
     const available = state.currentMonthCashflow;
     if(available < 0) {
       element.innerText = 'Start by lowering a bill or one-time expense. You are over budget this month.';
-    } else if(state.emergencyFund.enabled && getEmergencyFundTarget() > Number(state.emergencyFund.startingSaved || 0)) {
+    } else if(state.emergencyFund.enabled && getEmergencyFundTarget() > getEmergencyFundStartingSaved()) {
       element.innerText = `Consider putting some of your $${Math.round(available).toLocaleString()} available money toward your emergency fund first.`;
     } else if(state.goals.length > 0 && state.goals.every(goal =>
-      getGoalSavingsTarget(goal) > 0 && Number(goal.startingSaved) >= getGoalSavingsTarget(goal))) {
+      getGoalSavingsTarget(goal) > 0 && getGoalStartingSaved(goal) >= getGoalSavingsTarget(goal))) {
       element.innerText = 'All your goals are complete. Keep your extra money in the HYSA so it can keep earning estimated interest.';
     } else if(state.goals.length === 0) {
       element.innerText = 'Add a goal so you can give your available money a clear purpose.';
@@ -3274,7 +4421,8 @@
       allocContainer.innerHTML = state.goals.map(g => {
         const totalCost = parseFloat(g.totalCost) || 0;
         const targetDown = getGoalSavingsTarget(g);
-        const remaining = Math.max(0, targetDown - (parseFloat(g.startingSaved) || 0));
+        const startingSaved = getGoalStartingSaved(g);
+        const remaining = Math.max(0, targetDown - startingSaved);
         const allocationPercent = getGoalAllocationPercent(g);
         const monthlyAlloc = getCurrentPeriodInvestmentRoom() * (allocationPercent / 100);
         const recurringAlloc = getMonthlySavingsRoom() * (allocationPercent / 100);
@@ -3287,57 +4435,61 @@
 
         return `
           <details class="card-dark p-4 rounded-2xl relative">
-            <summary class="cursor-pointer list-none space-y-3">
-              <div class="pr-16">
+            <summary class="goal-card-summary cursor-pointer list-none">
+              <div class="goal-summary-heading">
                 <h4 class="font-bold text-base text-[#FDFBF7] break-words">${escapeHtml(g.name)}</h4>
                 <p class="text-xs text-[#A38A7E] mt-1">${typeSettings.label} · Saving for ${typeSettings.target}</p>
               </div>
-              <div class="rounded-xl bg-[#170F0B] p-3 flex justify-between items-center gap-3">
+              <div class="goal-summary-stats rounded-xl bg-[#170F0B] p-3 grid grid-cols-2 items-center gap-3">
                 <div>
-                  <p class="text-xs text-[#A38A7E]">Planned for this each month</p>
+                  <p class="text-xs text-[#A38A7E]">Planned monthly</p>
                   <p id="contribution-${g.id}" class="text-lg font-extrabold text-[#E2B887]">$${Math.round(monthlyAlloc).toLocaleString()}</p>
                 </div>
-                <p class="text-right text-xs text-[#A38A7E]"><span id="time-${g.id}" class="font-semibold text-emerald-400">${formatGoalTimeline(monthsToGoal)}</span><br>to your savings target</p>
+                <div class="text-right">
+                  <p id="time-${g.id}" class="text-xs font-semibold text-emerald-400">${formatGoalTimeline(monthsToGoal)}</p>
+                  <p class="text-xs text-[#A38A7E]">to your target</p>
+                </div>
               </div>
-              <div>
+              <div class="goal-summary-progress">
                 <div class="flex justify-between gap-3 text-[11px] text-[#A38A7E]">
                   <span>Progress</span>
-                  <span id="progress-label-${g.id}">${formatGoalAmountValue(g.startingSaved)} of ${formatGoalAmountValue(targetDown)}</span>
+                  <span id="progress-label-${g.id}">${formatGoalAmountValue(startingSaved)} of ${formatGoalAmountValue(targetDown)}</span>
                 </div>
                 <div class="mt-1 h-2 overflow-hidden rounded-full bg-[#170F0B]" role="progressbar" aria-label="${escapeHtml(g.name)} progress" aria-valuemin="0" aria-valuemax="100">
-                  <div id="progress-bar-${g.id}" class="h-full rounded-full bg-emerald-500 transition-all" style="width:${targetDown > 0 ? Math.min(100, Math.max(0, (Number(g.startingSaved) || 0) / targetDown * 100)) : 0}%"></div>
+                  <div id="progress-bar-${g.id}" class="h-full rounded-full bg-emerald-500 transition-all" style="width:${targetDown > 0 ? Math.min(100, Math.max(0, startingSaved / targetDown * 100)) : 0}%"></div>
                 </div>
               </div>
               ${g.targetDate ? `<p id="deadline-${g.id}" class="text-[11px] ${getGoalDeadlineStatus(g, monthsToGoal).startsWith('On track') ? 'text-emerald-400' : 'text-red-400'}">${getGoalDeadlineStatus(g, monthsToGoal)}</p>` : ''}
-              <div class="rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3" onclick="event.stopPropagation()">
-                <label class="text-xs text-[#A38A7E] flex justify-between mb-1">
-                  <span>How much should go here each month?</span>
-                  <span id="val-${g.id}-allocPercent" class="text-xs font-bold ${getEmergencyFundAllocationPercent() > 0 ? 'text-red-300 uppercase' : 'text-[#E2B887]'}">${getEmergencyFundAllocationPercent() > 0 ? `${getStoredGoalAllocationPercent(g)}% · Paused` : `${getStoredGoalAllocationPercent(g)}%`}</span>
+            </summary>
+
+            <div class="goal-card-content space-y-3">
+              <div class="goal-allocation-panel rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3">
+                <label class="text-xs text-[#A38A7E] flex justify-between gap-3 mb-1">
+                  <span>${getAllocationMode() === 'dollar' ? 'Monthly savings amount' : 'Monthly savings share'}</span>
+                  <span id="val-${g.id}-allocPercent" class="text-xs font-bold text-right ${isEmergencyFundPriorityActiveForCurrentPeriod() ? 'text-red-300 uppercase' : 'text-[#E2B887]'}">${isEmergencyFundPriorityActiveForCurrentPeriod() ? `${getAllocationMode() === 'dollar' ? `$${formatGoalAmountValue(getStoredGoalAllocationAmount(g))}/mo` : `${getStoredGoalAllocationPercent(g)}%`} · Paused` : getAllocationMode() === 'dollar' ? `$${formatGoalAmountValue(getStoredGoalAllocationAmount(g))}/mo` : `${getStoredGoalAllocationPercent(g)}%`}</span>
                 </label>
-                <input id="goal-allocation-${g.id}" type="range" min="0" max="100" step="1" value="${g.allocPercent || 0}" oninput="handleGoalInput(${g.id}, 'allocPercent', this.value)" onclick="event.stopPropagation()">
+                ${getAllocationMode() === 'dollar'
+                  ? `<input id="goal-allocation-${g.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${formatGoalAmountValue(getStoredGoalAllocationAmount(g))}" oninput="handleGoalInput(${g.id}, 'allocAmount', this.value, this)" class="w-full rounded-lg border border-[#3D2A20] bg-[#0F0A08] p-2 text-sm text-[#FDFBF7]">`
+                  : `<input id="goal-allocation-${g.id}" type="range" min="0" max="100" step="1" value="${g.allocPercent || 0}" oninput="handleGoalInput(${g.id}, 'allocPercent', this.value)">`}
                 <p id="goal-allocation-summary-${g.id}" class="text-[11px] text-[#A38A7E] mt-1"></p>
               </div>
-            </summary>
-            <button onclick="requestGoalDeletion(${g.id})" aria-label="Remove ${escapeHtml(g.name)}" class="absolute right-4 top-4 text-xs text-[#A38A7E] hover:text-red-400 px-2.5 py-1 rounded-lg">Remove</button>
 
-            <div class="pt-3 space-y-3">
               <div class="border-t border-[#3D2A20] pt-3">
-                <h5 class="text-xs font-semibold text-[#E2B887]">Change this plan</h5>
+                <div class="flex justify-between items-center gap-3">
+                  <h5 class="text-xs font-semibold text-[#E2B887]">Change this plan</h5>
+                  <button onclick="requestGoalDeletion(${g.id})" aria-label="Remove ${escapeHtml(g.name)}" class="goal-remove-button text-xs font-semibold px-3 py-2 rounded-lg">Remove</button>
+                </div>
                 <div class="pt-3 space-y-3">
                   <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div>
+                    <div class="col-span-2">
                       <label class="text-[10px] text-[#A38A7E]">Total price</label>
                       <input type="text" inputmode="decimal" value="${formatGoalAmountValue(g.totalCost)}" oninput="handleGoalInput(${g.id}, 'totalCost', this.value)" onblur="formatGoalAmount(this)" class="w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]">
                     </div>
-                    <div>
-                      <label class="text-[10px] text-[#A38A7E]">Already saved</label>
-                      <input type="text" inputmode="decimal" value="${formatGoalAmountValue(g.startingSaved)}" oninput="handleGoalInput(${g.id}, 'startingSaved', this.value)" onblur="formatGoalAmount(this)" class="w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]">
-                    </div>
                   </div>
 
-                  <details class="rounded-xl border border-[#3D2A20] p-3">
-                    <summary class="cursor-pointer text-xs font-semibold text-[#A38A7E]">More options (optional)</summary>
-                  <div class="grid grid-cols-3 gap-2 text-xs pt-3">
+                  <details class="goal-more-options rounded-xl border border-[#3D2A20]">
+                    <summary class="cursor-pointer list-none text-xs font-semibold text-[#A38A7E] px-3 py-2">More options (optional)</summary>
+                  <div class="grid grid-cols-2 gap-2 text-xs px-3 pb-3">
                     <div>
                       <label class="text-[10px] text-[#A38A7E]">Pay upfront (%)</label>
                       <input type="number" min="0" max="100" value="${g.downPercent}" oninput="handleGoalInput(${g.id}, 'downPercent', this.value, this)" class="w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]">
@@ -3351,7 +4503,7 @@
                       <input type="number" step="12" value="${g.loanTermMonths}" oninput="handleGoalInput(${g.id}, 'loanTermMonths', this.value)" class="w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]">
                     </div>
                   </div>
-                  <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+                  <div class="grid grid-cols-2 gap-2 text-xs px-3 pb-3">
                     <label class="text-[10px] text-[#A38A7E]">Target date<input type="date" value="${g.targetDate || ''}" oninput="handleGoalInput(${g.id}, 'targetDate', this.value)" class="mt-1 w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]"></label>
                     <label class="text-[10px] text-[#A38A7E]">Monthly ownership<input type="number" min="0" step="0.01" value="${Number(g.monthlyOwnershipCost) || 0}" oninput="handleGoalInput(${g.id}, 'monthlyOwnershipCost', this.value)" class="mt-1 w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]"></label>
                     <label class="text-[10px] text-[#A38A7E]">One-time costs<input type="number" min="0" step="0.01" value="${Number(g.extraCost) || 0}" oninput="handleGoalInput(${g.id}, 'extraCost', this.value)" class="mt-1 w-full bg-[#170F0B] border border-[#3D2A20] rounded-xl p-3 text-[#FDFBF7]"></label>
@@ -3381,6 +4533,8 @@
   }
 
   function renderApp() {
+    ensureMonthlyBudget(getMonthKey(new Date()));
+    renderMonthSelectors();
     updateSummaryDisplays();
     renderOneOffs();
     renderProfile();
@@ -3413,38 +4567,36 @@
         <button onclick="switchTab('goals')" class="text-xs text-[#E2B887] font-bold">Add Goal →</button>
       </div>
     ` : state.goals.map(g => {
-      const totalCost = parseFloat(g.totalCost) || 0;
       const targetDown = getGoalSavingsTarget(g);
-      const remaining = Math.max(0, targetDown - (parseFloat(g.startingSaved) || 0));
+      const startingSaved = getGoalStartingSaved(g);
       const allocationPercent = getGoalAllocationPercent(g);
       const monthlyAlloc = getCurrentPeriodInvestmentRoom() * (allocationPercent / 100);
-      const recurringAlloc = getMonthlySavingsRoom() * (allocationPercent / 100);
-      const r = (state.hysaRate / 100) / 12;
-      const months = estimateMonthsToGoal(remaining, recurringAlloc, r);
+      const months = getGoalTimelineMonths(g);
       const typeSettings = goalTypeSettings[g.type] || goalTypeSettings.general;
-      const complete = targetDown > 0 && Number(g.startingSaved) >= targetDown;
+      const alreadyComplete = targetDown > 0 && startingSaved >= targetDown;
+      const paused = isGoalPausedForEmergencyFund(g);
+      const complete = alreadyComplete && !paused;
 
       return `
         <div class="card-dark p-4 rounded-2xl min-w-[240px] flex-shrink-0 space-y-2">
           <div class="flex justify-between items-start">
             <h4 class="font-bold text-xs text-[#FDFBF7] truncate max-w-[140px]">${escapeHtml(g.name)}</h4>
-            <span class="text-[10px] ${complete ? 'bg-emerald-950/60 text-emerald-300' : 'bg-brass/20 text-[#E2B887]'} px-2 py-0.5 rounded">${complete ? 'Complete' : `$${Math.round(monthlyAlloc).toLocaleString()} this month`}</span>
+            <span class="text-[10px] ${complete ? 'bg-emerald-950/60 text-emerald-300' : 'bg-brass/20 text-[#E2B887]'} px-2 py-0.5 rounded">${paused ? 'Paused' : complete ? 'Complete' : `$${Math.round(monthlyAlloc).toLocaleString()} this month`}</span>
           </div>
           <p class="text-[10px] text-[#A38A7E]">${typeSettings.label}</p>
           <div class="text-xs text-[#A38A7E]">Savings target: <span class="text-[#FDFBF7] font-bold">$${Math.round(targetDown).toLocaleString()}</span></div>
-          <div class="text-xs text-[#A38A7E]">${complete ? 'This goal is complete. Extra money moves to your next goal or HYSA.' : `Going toward it this month: <span id="home-monthly-contribution-${g.id}" class="text-[#FDFBF7] font-bold">$${Math.round(monthlyAlloc).toLocaleString()}</span>`}</div>
+          <div class="text-xs text-[#A38A7E]">${paused ? `Purchase paused until your emergency fund is full. $${formatGoalAmountValue(startingSaved)} stays assigned to this goal.` : complete ? 'This goal is complete. Extra money moves to your next goal or HYSA.' : `Going toward it this month: <span id="home-monthly-contribution-${g.id}" class="text-[#FDFBF7] font-bold">$${Math.round(monthlyAlloc).toLocaleString()}</span>`}</div>
           ${complete ? '' : `<div class="text-xs text-[#A38A7E]">Estimated time: <span id="home-time-${g.id}" class="text-emerald-400 font-bold">${formatGoalTimeline(months)}</span></div>`}
         </div>
       `;
     }).join('');
 
     const emergencyTarget = getEmergencyFundTarget();
-    const emergencySaved = Math.max(0, Number(state.emergencyFund.startingSaved) || 0);
+    const emergencySaved = getEmergencyFundStartingSaved();
     const emergencyProgress = emergencyTarget > 0
       ? Math.min(100, emergencySaved / emergencyTarget * 100)
       : 0;
-    const emergencyMonthly = getCurrentPeriodInvestmentRoom() *
-      (getEmergencyFundAllocationPercent() / 100);
+    const emergencyMonthly = getCurrentPeriodEmergencyFundContribution();
     carouselHtml += `
       <div class="card-dark p-4 rounded-2xl min-w-[240px] flex-shrink-0 space-y-2 border-emerald-500/30">
         <div class="flex justify-between items-start">
@@ -3476,6 +4628,7 @@
     renderChart();
     renderSquad();
     updateProTestToggle();
+    state.goals.forEach(goal => recalculateGoalCard(goal.id));
   }
 
   function renderChart() {
@@ -3488,6 +4641,7 @@
     const projectionMonths = Math.max(horizonMonths, retirementMonths, 1200);
     const hysaRate = (parseFloat(state.hysaRate) || 0) / 1200;
     let initialSurplus = 0;
+    const sharedSavings = getSharedSavingsDistribution();
     const emergencyTarget = getEmergencyFundTarget();
     const emergencyFundAllocationPercent = getEmergencyFundAllocationPercent();
     const emergencyGoal = {
@@ -3495,24 +4649,27 @@
       name: 'Emergency fund',
       type: 'emergency',
       totalCost: emergencyTarget || 1,
-      startingSaved: state.emergencyFund.startingSaved,
+      startingSaved: sharedSavings.emergencyFund,
       downPercent: 100,
       allocPercent: emergencyFundAllocationPercent
     };
-    const projectedGoals = emergencyFundAllocationPercent > 0 || Number(state.emergencyFund.startingSaved) > 0
+    const projectedGoals = emergencyFundAllocationPercent > 0 || sharedSavings.emergencyFund > 0
       ? [...state.goals, emergencyGoal]
       : state.goals;
     const goalFunds = projectedGoals.map(goal => {
       const isEmergencyFund = goal.type === 'emergency';
       const targetDown = isEmergencyFund
-        ? emergencyTarget || Math.max(0, Number(state.emergencyFund.startingSaved) || 0)
+        ? emergencyTarget || sharedSavings.emergencyFund
       : getGoalSavingsTarget(goal);
       const fund = {
         goal,
-        balance: Math.max(0, parseFloat(goal.startingSaved) || 0),
+        balance: isEmergencyFund
+          ? sharedSavings.emergencyFund
+          : sharedSavings.goalBalances.get(goal.id) || 0,
         targetDown,
         monthlyContribution: getMonthlySavingsRoom() *
-          ((isEmergencyFund ? emergencyFundAllocationPercent : Number(goal.allocPercent) || 0) / 100) * allocationScale,
+          ((isEmergencyFund ? emergencyFundAllocationPercent : getStoredGoalAllocationPercent(goal)) / 100) * allocationScale,
+        deferredUntilEmergencyFund: !isEmergencyFund && isGoalPausedForEmergencyFund(goal),
         isEmergencyFund,
         reachedMonth: null,
         active: true
@@ -3525,6 +4682,7 @@
           fund.balance = Math.min(fund.balance, fund.targetDown);
           return fund;
         }
+        if(fund.deferredUntilEmergencyFund) return fund;
         initialSurplus += fund.balance - targetDown;
         fund.balance = targetDown;
         fund.reachedMonth = 0;
@@ -3534,34 +4692,46 @@
     });
 
     let retirementBalance = Math.max(0, Number(state.retirement.startingBalance) || Number(state.balances.retirementSavings) || 0);
-    let unallocatedBalance = Math.max(0, Number(state.balances.cashSavings) || 0);
+    let unallocatedBalance = sharedSavings.unallocated;
     const retirementRate = (parseFloat(state.retirement.returnRate) || 0) / 1200;
     const retirementMatchMultiplier = 1 + Math.max(0, Math.min(100, Number(state.retirement.employerMatchPercent) || 0)) / 100;
     const retirementContribution = getMonthlySavingsRoom() *
       (getStoredRetirementAllocationPercent() / 100) * allocationScale * retirementMatchMultiplier;
     const currentAllocationBase = getCurrentPeriodInvestmentRoom();
-    const currentRetirementContribution = currentAllocationBase *
-      (getRetirementAllocationPercent() / 100) * allocationScale * retirementMatchMultiplier;
+    const currentRetirementAllocation = currentAllocationBase *
+      (getRetirementAllocationPercent() / 100) * allocationScale;
+    const currentRetirementContribution = currentRetirementAllocation * retirementMatchMultiplier;
     const redirectSurplus = (amount, month) => {
       let remaining = amount;
       while(remaining > 0) {
-        const activeFunds = goalFunds.filter(fund => fund.active);
+        const emergencyFundReachedThisMonth = goalFunds.some(fund =>
+          fund.isEmergencyFund && !fund.active && fund.reachedMonth === month);
+        const activeFunds = goalFunds.filter(fund =>
+          fund.active && !(emergencyFundReachedThisMonth && fund.deferredUntilEmergencyFund));
         if(activeFunds.length === 0) {
           unallocatedBalance += remaining;
           return;
         }
 
-        const activeAllocation = activeFunds.reduce((sum, fund) =>
-          sum + (parseFloat(fund.goal.allocPercent) || 0), 0);
+        const emergencyFundActive = activeFunds.some(fund => fund.isEmergencyFund);
+        const receivingFunds = emergencyFundActive
+          ? activeFunds.filter(fund => fund.isEmergencyFund)
+          : activeFunds;
+        const activeAllocation = receivingFunds.reduce((sum, fund) =>
+          sum + (fund.isEmergencyFund
+            ? emergencyFundAllocationPercent
+            : getStoredGoalAllocationPercent(fund.goal)), 0);
         let nextSurplus = 0;
-        activeFunds.forEach(fund => {
+        receivingFunds.forEach(fund => {
           const allocation = activeAllocation > 0
-            ? remaining * (parseFloat(fund.goal.allocPercent) || 0) / activeAllocation
-            : remaining / activeFunds.length;
+            ? remaining * (fund.isEmergencyFund
+              ? emergencyFundAllocationPercent
+              : getStoredGoalAllocationPercent(fund.goal)) / activeAllocation
+            : remaining / receivingFunds.length;
           fund.balance += allocation;
           if((parseFloat(fund.goal.totalCost) || 0) > 0 && fund.balance >= fund.targetDown) {
             nextSurplus += fund.balance - fund.targetDown;
-            fund.balance = 0;
+            fund.balance = fund.isEmergencyFund ? fund.targetDown : 0;
             fund.reachedMonth = month;
             fund.active = false;
           }
@@ -3581,24 +4751,28 @@
           fund.balance *= 1 + hysaRate;
         });
       const activeFunds = goalFunds.filter(fund => fund.active);
+      const emergencyFundActive = activeFunds.some(fund => fund.isEmergencyFund);
       let completionSurplus = 0;
       const currentMonthRetirementContribution = month === 1
         ? currentRetirementContribution
         : retirementContribution;
       if(activeFunds.length > 0) {
-        const emergencyFundActive = activeFunds.some(fund => fund.isEmergencyFund);
-        const monthRetirementContribution = emergencyFundActive
+        const monthRetirementContribution = emergencyFundActive && month !== 1
           ? 0
           : currentMonthRetirementContribution;
         const contributionBase = month === 1 ? currentAllocationBase : getMonthlySavingsRoom();
-        const activeGoalFunds = activeFunds.filter(fund => !fund.isEmergencyFund);
+        const receivingFunds = emergencyFundActive
+          ? activeFunds.filter(fund => fund.isEmergencyFund)
+          : activeFunds;
+        const activeGoalFunds = receivingFunds.filter(fund => !fund.isEmergencyFund);
         const activeGoalAllocation = activeGoalFunds.reduce((sum, fund) =>
           sum + getStoredGoalAllocationPercent(fund.goal), 0);
         const goalContributionPool = emergencyFundActive
-          ? contributionBase * allocationScale
+          ? contributionBase * allocationScale -
+            (month === 1 ? currentRetirementAllocation : 0)
           : contributionBase * Math.max(0, 1 - getStoredRetirementAllocationPercent() / 100) * allocationScale;
         let allocatedGoalContribution = 0;
-        activeFunds.forEach(fund => {
+        receivingFunds.forEach(fund => {
           const allocationPercent = fund.isEmergencyFund
             ? 100
             : activeGoalAllocation > 0
@@ -3632,8 +4806,9 @@
       }
 
       if(activeFunds.length > 0) {
-        const emergencyFundActive = activeFunds.some(fund => fund.isEmergencyFund);
-        const monthRetirementContribution = emergencyFundActive ? 0 : currentMonthRetirementContribution;
+        const monthRetirementContribution = emergencyFundActive && month !== 1
+          ? 0
+          : currentMonthRetirementContribution;
         retirementBalance = retirementBalance * (1 + retirementRate) + monthRetirementContribution;
         redirectSurplus(completionSurplus, month);
       }
@@ -3667,11 +4842,14 @@
     const goalColors = [accentColor, '#F87171', '#60A5FA', '#A3E635', '#C084FC', '#FB923C'];
     const goalMilestones = goalFunds
       .filter(fund => fund.reachedMonth !== null && fund.reachedMonth <= horizonMonths)
+      .sort((a, b) => a.reachedMonth - b.reachedMonth ||
+        Number(b.isEmergencyFund) - Number(a.isEmergencyFund))
       .map((fund, index) => ({
         label: fund.isEmergencyFund
           ? `Emergency fund reached · $${fund.targetDown.toLocaleString()} target`
           : `${fund.goal.name} purchased · $${fund.targetDown.toLocaleString()} down`,
         color: goalColors[index % goalColors.length],
+        pointStyle: 'circle',
         data: portfolioValues.map((value, month) => month === fund.reachedMonth ? value : null)
       }));
     const selectionGuidePlugin = {
@@ -3691,6 +4869,39 @@
         context.strokeStyle = accentColor;
         context.stroke();
         context.restore();
+      }
+    };
+    const milestoneMarkerPlugin = {
+      id: 'milestoneMarkerSpread',
+      afterDatasetsDraw(chart) {
+        const groupedMarkers = new Map();
+        chart.data.datasets.slice(1).forEach((dataset, index) => {
+          dataset.data.forEach((value, dataIndex) => {
+            if(value === null) return;
+            const element = chart.getDatasetMeta(index + 1).data[dataIndex];
+            const markers = groupedMarkers.get(dataIndex) || [];
+            markers.push({ dataset, element });
+            groupedMarkers.set(dataIndex, markers);
+          });
+        });
+
+        const context = chart.ctx;
+        groupedMarkers.forEach(markers => {
+          markers.forEach((marker, index) => {
+            const offset = (index - (markers.length - 1) / 2) * 12;
+            const radius = 7;
+            context.save();
+            context.translate(marker.element.x + offset, marker.element.y);
+            context.beginPath();
+            context.arc(0, 0, radius, 0, Math.PI * 2);
+            context.fillStyle = marker.dataset.backgroundColor;
+            context.strokeStyle = marker.dataset.pointBorderColor;
+            context.lineWidth = marker.dataset.pointBorderWidth;
+            context.fill();
+            context.stroke();
+            context.restore();
+          });
+        });
       }
     };
     const updateChartSelection = (chart, elementId, isRetirement = false) => {
@@ -3727,8 +4938,11 @@
           showLine: false,
           borderColor: milestone.color,
           backgroundColor: milestone.color,
-          pointRadius: 5,
-          pointHoverRadius: 7
+          pointStyle: milestone.pointStyle,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          pointBorderColor: getThemeColor('--theme-text') || '#FDFBF7',
+          pointBorderWidth: 2
         }))]
       },
       options: {
@@ -3744,7 +4958,7 @@
           y: { grid: { color: borderColor }, ticks: { color: mutedColor, font: { size: 10 }, callback: value => `$${Number(value).toLocaleString()}` } }
         }
       },
-      plugins: [selectionGuidePlugin]
+      plugins: [selectionGuidePlugin, milestoneMarkerPlugin]
     });
     homeChart.options.onClick = (event, elements) => {
       if(!elements.length) return;
@@ -3821,14 +5035,14 @@
       <div class="card-dark p-3 rounded-2xl space-y-2 ${isYou ? 'border-brass' : 'opacity-90'}">
         <div class="flex justify-between items-center">
           <div class="flex items-center space-x-3 min-w-0">
-            <div class="w-10 h-10 flex-shrink-0 rounded-full ${isYou ? 'bg-brass/20 text-[#E2B887]' : 'bg-white/10 text-white'} flex items-center justify-center font-bold">${person.initials}</div>
+            <div class="w-10 h-10 flex-shrink-0 rounded-full ${isYou ? 'bg-brass/20 text-[#E2B887]' : 'bg-white/10 text-[#FDFBF7]'} flex items-center justify-center font-bold">${person.initials}</div>
             <div class="min-w-0">
               <h4 class="font-bold text-sm text-[#FDFBF7]">${escapeHtml(person.name)}</h4>
               <p class="text-xs text-[#A38A7E] truncate">${escapeHtml(person.goal)}</p>
             </div>
           </div>
           <div class="text-right pl-2">
-            <span class="text-sm font-bold ${isYou ? 'text-[#E2B887]' : 'text-white'}">${value.toFixed(1)}%</span>
+            <span class="text-sm font-bold ${isYou ? 'text-[#E2B887]' : 'text-[#FDFBF7]'}">${value.toFixed(1)}%</span>
             <p class="text-[10px] text-[#A38A7E]">of goal / month</p>
           </div>
         </div>
@@ -3869,10 +5083,118 @@
     if(typeof navigator.vibrate === 'function') navigator.vibrate(duration);
   }
 
+  let appAudioContext = null;
+
+  function playAppSound(kind = 'tap') {
+    if(!state.soundEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass) return;
+    try {
+      appAudioContext ||= new AudioContextClass();
+      if(appAudioContext.state === 'suspended') appAudioContext.resume();
+
+      const now = appAudioContext.currentTime;
+      const notes = kind === 'success'
+        ? [{ frequency: 523.25, start: 0, length: 0.08 }, { frequency: 659.25, start: 0.09, length: 0.12 }]
+        : kind === 'warning'
+          ? [{ frequency: 196, start: 0, length: 0.11 }]
+          : [{ frequency: 220, start: 0, length: 0.028 }];
+
+      notes.forEach(note => {
+        const oscillator = appAudioContext.createOscillator();
+        const gain = appAudioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(note.frequency, now + note.start);
+        gain.gain.setValueAtTime(0.0001, now + note.start);
+        gain.gain.exponentialRampToValueAtTime(kind === 'tap' ? 0.018 : 0.035, now + note.start + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.length);
+        oscillator.connect(gain);
+        gain.connect(appAudioContext.destination);
+        oscillator.start(now + note.start);
+        oscillator.stop(now + note.start + note.length + 0.02);
+      });
+    } catch(error) {
+      console.warn('App sounds are unavailable.', error);
+    }
+  }
+
+  function toggleSounds() {
+    state.soundEnabled = !state.soundEnabled;
+    if(state.soundEnabled) playAppSound('success');
+    saveData();
+    updateSoundToggle();
+  }
+
+  function updateSoundToggle() {
+    const toggle = document.getElementById('sound-toggle');
+    if(!toggle) return;
+    toggle.textContent = state.soundEnabled ? 'Sounds on' : 'Sounds off';
+    toggle.setAttribute('aria-pressed', String(state.soundEnabled));
+  }
+
+  function navigateBySwipe(currentTab, deltaX, deltaY) {
+    if(Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+    const swipeTabs = ['home', 'goals', ...(state.profile?.showSquad ? ['squad'] : []), 'oneoffs', 'cashflow', 'profile'];
+    const currentIndex = swipeTabs.indexOf(currentTab);
+    const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+    if(currentIndex >= 0 && nextIndex >= 0 && nextIndex < swipeTabs.length) {
+      triggerHaptic('MEDIUM', 12);
+      switchTab(swipeTabs[nextIndex], deltaX < 0 ? 'left' : 'right');
+    }
+  }
+
+  let mouseSwipeStart = null;
   document.addEventListener('pointerdown', event => {
     if(!(event.target instanceof Element)) return;
     const button = event.target.closest('button');
-    if(button && !button.disabled) triggerHaptic();
+    if(button && !button.disabled) {
+      triggerHaptic();
+      playAppSound('tap');
+    }
+    if(event.pointerType !== 'mouse' || event.button !== 0) return;
+
+    const page = event.target.closest('main[id^="tab-"]:not(.hidden)');
+    if(!page || event.target.closest('button, a, input, select, textarea, summary, canvas, [contenteditable="true"]')) return;
+
+    let element = event.target;
+    while(element && element !== document.body) {
+      const overflowX = window.getComputedStyle(element).overflowX;
+      if((overflowX === 'auto' || overflowX === 'scroll') && element.scrollWidth > element.clientWidth) return;
+      element = element.parentElement;
+    }
+
+    mouseSwipeStart = {
+      x: event.clientX,
+      y: event.clientY,
+      tab: page.id.replace('tab-', ''),
+      page
+    };
+  }, { capture: true });
+
+  document.addEventListener('pointermove', event => {
+    if(!mouseSwipeStart || event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
+
+    const deltaX = event.clientX - mouseSwipeStart.x;
+    const deltaY = event.clientY - mouseSwipeStart.y;
+    if(Math.abs(deltaX) > 10 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      mouseSwipeStart.page.classList.add('tab-swipe-dragging');
+      event.preventDefault();
+    }
+  }, { passive: false, capture: true });
+
+  document.addEventListener('pointerup', event => {
+    if(!mouseSwipeStart || event.pointerType !== 'mouse') return;
+
+    const start = mouseSwipeStart;
+    mouseSwipeStart = null;
+    start.page.classList.remove('tab-swipe-dragging');
+    navigateBySwipe(start.tab, event.clientX - start.x, event.clientY - start.y);
+  }, { capture: true });
+
+  document.addEventListener('pointercancel', () => {
+    if(mouseSwipeStart) mouseSwipeStart.page.classList.remove('tab-swipe-dragging');
+    mouseSwipeStart = null;
   }, { capture: true });
 
   let touchStart = null;
@@ -3914,15 +5236,7 @@
     const deltaY = event.changedTouches[0].clientY - touchStart.y;
     const currentTab = touchStart.tab;
     touchStart = null;
-    if(Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-
-    const swipeTabs = ['home', 'goals', ...(state.profile?.showSquad ? ['squad'] : []), 'oneoffs', 'cashflow', 'profile'];
-    const currentIndex = swipeTabs.indexOf(currentTab);
-    const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
-    if(currentIndex >= 0 && nextIndex >= 0 && nextIndex < swipeTabs.length) {
-      triggerHaptic('MEDIUM', 12);
-      switchTab(swipeTabs[nextIndex], deltaX < 0 ? 'left' : 'right');
-    }
+    navigateBySwipe(currentTab, deltaX, deltaY);
   }, { passive: true, capture: true });
 
   document.addEventListener('touchcancel', () => {
@@ -3931,6 +5245,37 @@
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'hidden' && state.profile) saveData();
   });
+
+  const STARTUP_SCREEN_DURATION_MS = 2500;
+  const startupScreenStartedAt = performance.now();
+  let startupScreenDismissTimer = null;
+
+  function scheduleStartupScreenDismiss(delay, returnTab = null) {
+    window.clearTimeout(startupScreenDismissTimer);
+    startupScreenDismissTimer = window.setTimeout(() => {
+      if(returnTab) switchTab(returnTab, null, true);
+      document.getElementById('startup-screen').classList.add('startup-screen-done');
+      startupScreenDismissTimer = null;
+    }, delay);
+  }
+
+  function getStartupReturnTab() {
+    const setupStep = isSetupInProgress()
+      ? setupGuideSteps.find(step => step.id === state.profile?.setupStep)
+      : null;
+    return setupStep?.tab || 'home';
+  }
+
+  function replayStartupScreen() {
+    if(!developerToolsUnlocked) return;
+    const startupScreen = document.getElementById('startup-screen');
+    startupScreen.classList.add('startup-screen-replay-reset');
+    void startupScreen.offsetWidth;
+    startupScreen.classList.remove('startup-screen-done', 'startup-screen-replay-reset');
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scheduleStartupScreenDismiss(reducedMotion ? 0 : STARTUP_SCREEN_DURATION_MS, getStartupReturnTab());
+  }
 
   window.onload = async () => {
     await loadSavedData();
@@ -3943,6 +5288,10 @@
     prepareOnboarding();
     document.getElementById('onboarding-dialog').addEventListener('cancel', event => event.preventDefault());
     updateProTestToggle();
+    updateSoundToggle();
+    document.getElementById('developer-password-dialog').addEventListener('close', () => {
+      document.getElementById('developer-password').value = '';
+    });
     selectedOneOffMonth = getMonthKey(new Date());
     setTransactionDateForMonth(selectedOneOffMonth);
     document.getElementById('slider-hysa').value = state.hysaRate;
@@ -3962,7 +5311,9 @@
     document.getElementById('ret-starting-balance').value = state.retirement.startingBalance || 0;
     document.getElementById('ret-employer-match').value = state.retirement.employerMatchPercent || 0;
     document.getElementById('ret-rate-slider').value = state.retirement.returnRate;
-    document.getElementById('ret-alloc-slider').value = state.retirement.allocPercent;
+    document.getElementById('ret-alloc-slider').value = getAllocationMode() === 'dollar'
+      ? getStoredRetirementAllocationAmount()
+      : state.retirement.allocPercent;
     Object.entries(state.variableExpenses).forEach(([field, amount]) => {
       const input = document.querySelector(`[oninput="handleVariableExpenseInput('${field}', this.value)"]`);
       if(input) input.value = amount;
@@ -3984,6 +5335,11 @@
         console.warn('Offline app shell could not be registered.', error);
       });
     }
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startupScreenDelay = reducedMotion
+      ? 0
+      : Math.max(0, STARTUP_SCREEN_DURATION_MS - (performance.now() - startupScreenStartedAt));
+    scheduleStartupScreenDismiss(startupScreenDelay, getStartupReturnTab());
   };
 </script>
 </body>
