@@ -1656,7 +1656,7 @@
     <section class="card-dark p-5 rounded-2xl space-y-3">
       <div>
         <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Testing controls and app version information.</p>
+        <p class="text-xs text-[#A38A7E] mt-1">Testing controls for app behavior.</p>
       </div>
       <button type="button" id="developer-tools-unlock" onclick="openDeveloperAccessDialog()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
         Unlock developer tools
@@ -1684,7 +1684,6 @@
           Switch to Pro test mode
         </button>
       </div>
-      <p id="profile-app-version" class="pb-2 text-center text-[11px] text-[#A38A7E]"></p>
     </section>
 
     <section class="rounded-2xl border border-red-900/70 bg-red-950/20 p-5 space-y-3">
@@ -1695,6 +1694,7 @@
       <button type="button" onclick="openDeleteAllDataDialog()" class="w-full rounded-xl border border-red-700 px-4 py-3 text-sm font-bold text-red-300">Delete all my data</button>
       <p id="delete-all-data-error" class="hidden text-xs text-red-300" role="alert"></p>
     </section>
+    <p id="profile-app-version" class="pb-2 text-center text-[11px] text-[#A38A7E]"></p>
   </main>
 
   <!-- ================= BOTTOM NAVIGATION BAR ================= -->
@@ -1949,7 +1949,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.4';
+  const APP_VERSION = '1.0.6';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -5331,9 +5331,29 @@
       if(!state.profile.setupComplete) startSetupGuide();
     }
     if('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js').catch(error => {
-        console.warn('Offline app shell could not be registered.', error);
+      const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+      let reloadedForServiceWorkerUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if(hadServiceWorkerController && !reloadedForServiceWorkerUpdate) {
+          reloadedForServiceWorkerUpdate = true;
+          window.location.reload();
+        }
       });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(registration => {
+          const checkForServiceWorkerUpdate = () => {
+            registration.update().catch(error => {
+              console.warn('Offline app updates could not be checked.', error);
+            });
+          };
+          checkForServiceWorkerUpdate();
+          document.addEventListener('visibilitychange', () => {
+            if(document.visibilityState === 'visible') checkForServiceWorkerUpdate();
+          });
+        })
+        .catch(error => {
+          console.warn('Offline app shell could not be registered.', error);
+        });
     }
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const startupScreenDelay = reducedMotion
