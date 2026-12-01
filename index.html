@@ -475,6 +475,9 @@
     body[data-color-scheme] [class~="bg-[#170F0B]/95"] {
       background-color: var(--theme-app-bg) !important;
     }
+    body[data-color-scheme] [class~="bg-[#E2B887]"] {
+      background-color: var(--theme-accent) !important;
+    }
     body[data-color-scheme] [class~="bg-[#0F0A08]"] {
       background-color: var(--theme-outer-bg) !important;
     }
@@ -854,15 +857,6 @@
       border-radius: 1.1rem;
       background: color-mix(in srgb, var(--theme-accent, #E2B887) 11%, transparent);
     }
-    .mobile-container main#tab-profile > section {
-      border-top-color: color-mix(in srgb, var(--theme-accent, #E2B887) 24%, var(--theme-border, #3D2A20));
-    }
-    .mobile-container main#tab-profile > section:nth-of-type(4) {
-      border-top-color: color-mix(in srgb, var(--theme-accent, #E2B887) 56%, var(--theme-border, #3D2A20));
-    }
-    .mobile-container main#tab-profile > section:nth-of-type(8) {
-      border-color: rgba(248, 113, 113, 0.32);
-    }
     #home-goals-carousel > .card-dark {
       border-radius: 1.15rem;
     }
@@ -1114,8 +1108,8 @@
   <!-- ================= TAB 2: CASH FLOW / PAYCHECK CALCULATOR ================= -->
   <main id="tab-cashflow" class="p-5 space-y-5 hidden">
     <div>
-      <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Recurring Income & Bills</h1>
-      <p class="text-xs text-[#A38A7E] mt-1">Add your take-home pay and the bills you pay each month.</p>
+      <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Monthly plan</h1>
+      <p class="text-xs text-[#A38A7E] mt-1">Keep your take-home pay and monthly bills up to date.</p>
     </div>
     <div class="card-dark p-4 rounded-2xl space-y-2">
       <label for="cashflow-month-select" class="text-xs font-semibold text-[#A38A7E] block">Viewing month</label>
@@ -1123,15 +1117,31 @@
       <p id="cashflow-month-note" class="text-[11px] text-[#A38A7E]"></p>
     </div>
 
+    <div id="cashflow-net-card" class="card-dark p-5 rounded-2xl border-emerald-500/30">
+      <p class="text-xs font-semibold text-[#A38A7E]">MONEY LEFT AFTER BILLS</p>
+      <p id="calc-net-remainder" class="text-3xl font-extrabold text-emerald-400 mt-1">$0</p>
+      <p class="text-xs text-[#A38A7E] mt-1">Estimated each month</p>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3">
+          <p class="text-[10px] font-semibold text-[#A38A7E]">MONTHLY INCOME</p>
+          <p id="calc-summary-monthly-income" class="mt-1 text-sm font-bold text-[#FDFBF7]">$0</p>
+        </div>
+        <div class="rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3">
+          <p class="text-[10px] font-semibold text-[#A38A7E]">MONTHLY EXPENSES</p>
+          <p id="calc-total-expenses" class="mt-1 text-sm font-bold text-[#FDFBF7]">$0</p>
+        </div>
+      </div>
+    </div>
+
     <details class="card-dark rounded-2xl" id="income-setup-details" open>
       <summary class="cursor-pointer list-none p-5 flex justify-between items-center">
         <div>
-          <h2 class="font-bold text-base text-[#FDFBF7]">Set up your income</h2>
-          <p class="text-[11px] text-[#A38A7E] mt-1">Used to estimate your monthly amount.</p>
+          <h2 class="font-bold text-base text-[#FDFBF7]">Monthly income</h2>
+          <p class="text-[11px] text-[#A38A7E] mt-1">Set your take-home pay and pay schedule.</p>
         </div>
       </summary>
       <div class="px-5 pb-5 space-y-4">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-2 gap-3">
           <div id="single-paycheck-field">
             <label for="check-amount" class="text-xs font-semibold text-[#A38A7E] block mb-1">Take-home pay</label>
             <input type="number" id="check-amount" min="0" step="0.01" value="0" oninput="calculateIncome()" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
@@ -1148,10 +1158,10 @@
         </div>
         <div id="recent-paychecks" class="hidden space-y-2">
           <div>
-            <p class="text-xs font-semibold text-[#A38A7E]">Enter your last 4 take-home paychecks</p>
+            <p class="text-xs font-semibold text-[#A38A7E]">Recent take-home paychecks</p>
             <p id="paycheck-average-hint" class="text-[11px] text-[#A38A7E] mt-1">We’ll average the checks you enter.</p>
           </div>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div class="grid grid-cols-2 gap-2">
             <label class="sr-only" for="recent-check-1">Paycheck 1 amount</label>
             <input type="number" id="recent-check-1" min="0" step="0.01" placeholder="Check 1 ($)" oninput="calculateIncome()" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
             <label class="sr-only" for="recent-check-2">Paycheck 2 amount</label>
@@ -1163,48 +1173,36 @@
           </div>
         </div>
         <div class="flex flex-wrap justify-between items-center gap-2 text-xs pt-3 border-t border-[#3D2A20]">
-          <span class="min-w-0 text-[#A38A7E]">Estimated take-home per month</span>
+          <span class="min-w-0 text-[#A38A7E]">Estimated monthly take-home</span>
           <span id="calc-monthly-income" class="flex-shrink-0 font-extrabold text-[#E2B887]">$0</span>
         </div>
       </div>
     </details>
 
-    <div id="cashflow-net-card" class="card-dark p-5 rounded-2xl border-emerald-500/30">
-      <p class="text-xs font-semibold text-[#A38A7E]">MONEY LEFT AFTER BILLS</p>
-      <p id="calc-net-remainder" class="text-3xl font-extrabold text-emerald-400 mt-1">$0</p>
-      <p class="text-xs text-[#A38A7E] mt-1">about this much each month</p>
-      <div class="mt-4 pt-3 border-t border-[#3D2A20]">
-        <div class="flex justify-between text-xs pb-3 border-b border-[#3D2A20]">
-          <span class="text-[#A38A7E]">Monthly income</span>
-          <span id="calc-summary-monthly-income" class="font-bold text-[#FDFBF7]">$0</span>
-        </div>
-        <div class="flex justify-between text-xs pt-3">
-          <span class="text-[#A38A7E]">Monthly expenses</span>
-          <span id="calc-total-expenses" class="font-bold text-[#FDFBF7]">$0</span>
-        </div>
-      </div>
-    </div>
-
     <div class="card-dark p-5 rounded-2xl space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="font-bold text-base text-[#FDFBF7]">Regular monthly bills</h2>
-          <p class="text-[11px] text-[#A38A7E] mt-1">Add bills you pay every month.</p>
+          <p class="text-[11px] text-[#A38A7E] mt-1">Housing, subscriptions, utilities, and more.</p>
         </div>
-        <span id="expense-count-badge" class="flex-shrink-0 text-[10px] text-[#A38A7E]"></span>
+        <span id="expense-count-badge" class="flex-shrink-0 rounded-full border border-[#3D2A20] bg-[#170F0B] px-2.5 py-1 text-[10px] font-semibold text-[#A38A7E]"></span>
       </div>
 
       <div class="space-y-2" id="expenses-sliders-container"></div>
 
       <div class="pt-3 border-t border-[#3D2A20] space-y-3">
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_140px]">
-          <label class="sr-only" for="new-exp-name">Bill name</label>
-          <input type="text" id="new-exp-name" placeholder="Bill name (e.g. Internet)" oninput="updateFormActions()" class="min-w-0 bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
-          <label class="sr-only" for="new-exp-val">Monthly amount</label>
-          <input type="number" id="new-exp-val" min="0.01" step="0.01" placeholder="Per month ($)" oninput="updateFormActions()" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-[#A38A7E]" for="new-exp-name">Bill name</label>
+            <input type="text" id="new-exp-name" placeholder="e.g. Internet" oninput="updateFormActions()" class="min-w-0 w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-[#A38A7E]" for="new-exp-val">Monthly amount</label>
+            <input type="number" id="new-exp-val" min="0.01" step="0.01" placeholder="$0.00" oninput="updateFormActions()" class="w-full bg-[#170F0B] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
+          </div>
         </div>
         <button id="add-expense-btn" disabled onclick="addCustomExpense()" class="w-full py-3 bg-brass text-[#170F0B] font-bold text-sm rounded-xl disabled:opacity-40 disabled:cursor-not-allowed">
-          + Add monthly bill
+          + Add bill
         </button>
         <p id="expense-limit-note" class="hidden text-xs text-[#A38A7E]" role="status">
           Free includes up to 3 recurring bills.
@@ -1526,43 +1524,43 @@
 
   <main id="tab-profile" class="p-5 space-y-5 hidden">
     <div>
-      <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Your profile</h1>
-      <p class="text-xs text-[#A38A7E] mt-1">View and manage your account details and app data.</p>
+      <h1 class="text-2xl font-extrabold text-[#FDFBF7] tracking-tight">Profile</h1>
+      <p class="text-xs text-[#A38A7E] mt-1">Your account, preferences, and data.</p>
     </div>
 
-    <section class="card-dark p-5 rounded-2xl space-y-4">
+    <section id="profile-account" class="card-dark p-5 rounded-2xl space-y-4">
       <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Personal details</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Edit the name shown in AssetGoal.</p>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Profile &amp; account</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Manage your details and setup.</p>
       </div>
-      <form onsubmit="saveProfileName(event)" class="space-y-3">
-        <label for="profile-name" class="block text-xs font-semibold text-[#A38A7E]">Name</label>
-        <input id="profile-name" name="name" type="text" autocomplete="name" maxlength="80" required class="w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
+      <form onsubmit="saveProfileName(event)" class="space-y-2">
+        <label for="profile-name" class="block text-xs font-semibold text-[#A38A7E]">Your name</label>
+        <div class="flex gap-2">
+          <input id="profile-name" name="name" type="text" autocomplete="name" maxlength="80" required class="min-w-0 flex-1 bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl px-3 py-3">
+          <button type="submit" aria-label="Save name" class="rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Save</button>
+        </div>
         <p id="profile-save-error" class="hidden text-xs text-red-400" role="alert"></p>
-        <button type="submit" class="w-full py-3 bg-brass text-[#170F0B] font-bold text-sm rounded-xl">Save name</button>
       </form>
-      <p id="profile-created-date" class="text-xs text-[#A38A7E]"></p>
-    </section>
+      <p id="profile-created-date" class="text-[11px] text-[#A38A7E]"></p>
 
-    <section class="card-dark p-5 rounded-2xl space-y-3">
-      <h2 class="text-sm font-bold text-[#FDFBF7]">Account</h2>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Plan</span>
-        <span id="profile-plan-status" class="font-semibold text-[#FDFBF7]"></span>
+      <div class="grid grid-cols-2 gap-3 border-t border-[#3D2A20] pt-4 text-xs">
+        <div>
+          <p class="text-[#A38A7E]">Plan</p>
+          <p id="profile-plan-status" class="mt-1 font-semibold text-[#FDFBF7]"></p>
+        </div>
+        <div>
+          <p class="text-[#A38A7E]">Setup</p>
+          <p id="profile-setup-status" class="mt-1 font-semibold text-[#FDFBF7]"></p>
+        </div>
       </div>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Data storage</span>
-        <span class="font-semibold text-[#FDFBF7]">This device</span>
+      <div class="flex items-center justify-between gap-3 border-t border-[#3D2A20] pt-4 text-xs">
+        <span class="text-[#A38A7E]">Data stays on this device</span>
+        <button type="button" onclick="reopenSetupGuide()" class="font-semibold text-[#E2B887]">Setup guide</button>
       </div>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Setup guide</span>
-        <span id="profile-setup-status" class="font-semibold text-[#FDFBF7]"></span>
-      </div>
-      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Sign-in and syncing between devices aren’t available yet. Your data stays on this device.</p>
-      <button type="button" onclick="reopenSetupGuide()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">View setup guide again</button>
-      <details class="rounded-xl border border-[#3D2A20]">
-        <summary class="cursor-pointer list-none p-3 text-sm font-semibold text-[#E2B887]">Quick monthly check-in</summary>
-        <div class="px-3 pb-3 space-y-3">
+      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Sign-in and syncing between devices aren’t available yet.</p>
+      <details class="border-t border-[#3D2A20] pt-3">
+        <summary class="cursor-pointer list-none text-sm font-semibold text-[#E2B887]">Quick monthly check-in</summary>
+        <div class="pt-3 space-y-3">
           <p class="text-[11px] text-[#A38A7E]">Check these if they changed since last month.</p>
           <label class="flex items-center gap-2 text-xs text-[#D7C6B8]"><input type="checkbox" class="monthly-checkin h-4 w-4 accent-[#E2B887]"> My income changed</label>
           <label class="flex items-center gap-2 text-xs text-[#D7C6B8]"><input type="checkbox" class="monthly-checkin h-4 w-4 accent-[#E2B887]"> A bill changed</label>
@@ -1573,127 +1571,126 @@
       <p id="profile-checkin-status" class="text-[11px] text-[#A38A7E]" role="status"></p>
     </section>
 
-    <section class="card-dark p-5 rounded-2xl space-y-4">
+    <section id="profile-preferences" class="card-dark p-5 rounded-2xl">
       <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">App preferences</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Choose which sections appear in the app.</p>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Preferences</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Make AssetGoal work the way you like.</p>
       </div>
-      <label for="profile-show-squad" class="flex items-center justify-between gap-4 cursor-pointer">
-        <span>
-          <span class="block text-sm font-semibold text-[#FDFBF7]">Show Squad tab</span>
-          <span class="block text-[11px] text-[#A38A7E] mt-1">Show sample friend goal comparisons in navigation.</span>
-        </span>
-        <input id="profile-show-squad" type="checkbox" onchange="setSquadVisibility(this.checked)" class="h-5 w-5 flex-shrink-0 accent-[#E2B887]">
-      </label>
-      <p id="profile-preference-error" class="hidden text-xs text-red-400" role="alert"></p>
-    </section>
-
-    <section class="card-dark p-5 rounded-2xl space-y-3">
-      <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Color scheme</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Choose a look for the app. Mocha is the default.</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <label for="profile-color-scheme" class="sr-only">Color scheme</label>
-        <select id="profile-color-scheme" onchange="setColorScheme(this.value)" aria-describedby="color-scheme-preview" class="min-w-0 flex-1 rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3 text-sm text-[#FDFBF7]">
-          <option value="mocha">Mocha (default)</option>
-          <option value="white">Vanilla Cloud</option>
-          <option value="black">Onyx</option>
-          <option value="dark-gray">Graphite</option>
-          <option value="orange">Tangerine</option>
-        </select>
-        <span id="color-scheme-preview" aria-hidden="true" class="h-10 w-10 flex-shrink-0 rounded-full border border-white/20"></span>
+      <div class="space-y-4 divide-y divide-[#3D2A20]">
+        <div class="flex items-center gap-3 pt-4">
+          <div class="min-w-0 flex-1">
+            <label for="profile-color-scheme" class="block text-xs font-semibold text-[#FDFBF7]">Color scheme</label>
+            <p class="mt-1 text-[11px] text-[#A38A7E]">Choose the app’s appearance.</p>
+          </div>
+          <select id="profile-color-scheme" onchange="setColorScheme(this.value)" aria-describedby="color-scheme-error" class="min-w-0 max-w-[55%] rounded-xl border border-[#3D2A20] bg-[#170F0B] p-2.5 text-xs text-[#FDFBF7]">
+            <option value="mocha">Mocha</option>
+            <option value="white">Vanilla Cloud</option>
+            <option value="black">Onyx</option>
+            <option value="dark-gray">Graphite</option>
+            <option value="orange">Tangerine</option>
+          </select>
+          <span id="color-scheme-preview" aria-hidden="true" class="h-8 w-8 flex-shrink-0 rounded-full border border-white/20"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 pt-4">
+          <div>
+            <h3 class="text-xs font-semibold text-[#FDFBF7]">Sounds</h3>
+            <p class="mt-1 text-[11px] text-[#A38A7E]">Soft sounds for taps and completed actions.</p>
+          </div>
+          <button type="button" id="sound-toggle" onclick="toggleSounds()" aria-pressed="true" class="flex-shrink-0 rounded-xl border border-[#806344] px-3 py-2 text-xs font-bold text-[#E2B887]">Sounds on</button>
+        </div>
+        <div class="space-y-2 pt-4">
+          <label for="profile-allocation-mode" class="block text-xs font-semibold text-[#FDFBF7]">Contribution amounts</label>
+          <p class="text-[11px] text-[#A38A7E]">Set monthly goal and retirement contributions by percent or dollar amount.</p>
+          <select id="profile-allocation-mode" onchange="setAllocationMode(this.value)" aria-describedby="allocation-mode-description profile-allocation-mode-error" class="w-full rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3 text-sm text-[#FDFBF7]">
+            <option value="percent">Percentage</option>
+            <option value="dollar">Dollar amount per month</option>
+          </select>
+          <p id="allocation-mode-description" class="text-[11px] text-[#A38A7E]">Dollar targets are adjusted to fit your available savings.</p>
+          <p id="profile-allocation-mode-error" class="hidden text-xs text-red-400" role="alert"></p>
+        </div>
       </div>
       <p id="color-scheme-error" class="hidden text-xs text-red-400" role="alert"></p>
     </section>
 
-    <section class="card-dark p-5 rounded-2xl space-y-3">
+    <section id="profile-data" class="card-dark p-5 rounded-2xl space-y-4">
       <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Sounds</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Play soft sounds for taps and completed actions.</p>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Your data</h2>
+        <p class="text-xs text-[#A38A7E] mt-1">Back up, restore, or export your information.</p>
       </div>
-      <button type="button" id="sound-toggle" onclick="toggleSounds()" aria-pressed="true" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
-        Sounds on
-      </button>
-    </section>
-
-    <section class="card-dark p-5 rounded-2xl space-y-3">
-      <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Contribution amounts</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Choose whether to set monthly goal and retirement contributions as a percentage or a dollar amount.</p>
+      <div class="grid grid-cols-3 divide-x divide-[#3D2A20] border-y border-[#3D2A20] py-3 text-center">
+        <div class="px-1">
+          <p id="profile-goal-count" class="text-sm font-bold text-[#FDFBF7]"></p>
+          <p class="mt-1 text-[10px] text-[#A38A7E]">Goals</p>
+        </div>
+        <div class="px-1">
+          <p id="profile-bill-count" class="text-sm font-bold text-[#FDFBF7]"></p>
+          <p class="mt-1 text-[10px] text-[#A38A7E]">Bills</p>
+        </div>
+        <div class="px-1">
+          <p id="profile-activity-count" class="text-sm font-bold text-[#FDFBF7]"></p>
+          <p class="mt-1 text-[10px] text-[#A38A7E]">Activity entries</p>
+        </div>
       </div>
-      <label for="profile-allocation-mode" class="sr-only">Contribution input</label>
-      <select id="profile-allocation-mode" onchange="setAllocationMode(this.value)" aria-describedby="allocation-mode-description" class="w-full rounded-xl border border-[#3D2A20] bg-[#170F0B] p-3 text-sm text-[#FDFBF7]">
-        <option value="percent">Percentage</option>
-        <option value="dollar">Dollar amount per month</option>
-      </select>
-      <p id="allocation-mode-description" class="text-[11px] text-[#A38A7E]">Dollar amounts are monthly targets and are adjusted to fit your available savings.</p>
-      <p id="profile-allocation-mode-error" class="hidden text-xs text-red-400" role="alert"></p>
-    </section>
-
-    <section class="card-dark p-5 rounded-2xl space-y-3">
-      <h2 class="text-sm font-bold text-[#FDFBF7]">Your data</h2>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Savings goals</span>
-        <span id="profile-goal-count" class="font-semibold text-[#FDFBF7]"></span>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportAppData()" class="rounded-xl bg-brass px-3 py-3 text-xs font-bold text-[#170F0B]">Download backup</button>
+        <label for="import-data-file" class="cursor-pointer rounded-xl border border-[#806344] px-3 py-3 text-center text-xs font-bold text-[#E2B887]">Restore backup<input id="import-data-file" type="file" accept="application/json,.json" class="sr-only" onchange="importAppData(event)"></label>
       </div>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Recurring bills</span>
-        <span id="profile-bill-count" class="font-semibold text-[#FDFBF7]"></span>
-      </div>
-      <div class="flex justify-between gap-3 text-xs">
-        <span class="text-[#A38A7E]">Activity entries</span>
-        <span id="profile-activity-count" class="font-semibold text-[#FDFBF7]"></span>
-      </div>
-      <button type="button" onclick="exportAppData()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">Download a backup of my data</button>
-      <label for="import-data-file" class="block w-full cursor-pointer rounded-xl border border-[#3D2A20] px-4 py-3 text-center text-sm font-bold text-[#D7C6B8]">Restore a backup<input id="import-data-file" type="file" accept="application/json,.json" class="sr-only" onchange="importAppData(event)"></label>
-      <button type="button" onclick="exportSpreadsheetData()" class="w-full rounded-xl border border-[#3D2A20] px-4 py-3 text-sm font-bold text-[#D7C6B8]">Download a spreadsheet</button>
-      <p class="text-[11px] text-[#A38A7E]">The spreadsheet opens in Excel, Numbers, or Google Sheets.</p>
+      <button type="button" onclick="exportSpreadsheetData()" class="w-full rounded-xl border border-[#3D2A20] px-3 py-3 text-xs font-semibold text-[#D7C6B8]">Download spreadsheet</button>
+      <p class="text-[11px] text-[#A38A7E]">Spreadsheets open in Excel, Numbers, or Google Sheets.</p>
       <p id="profile-save-status" class="text-[11px] text-[#A38A7E]" role="status"></p>
       <p id="profile-data-error" class="hidden text-xs text-red-400" role="alert"></p>
     </section>
 
-    <section class="card-dark p-5 rounded-2xl space-y-3">
-      <div>
-        <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
-        <p class="text-xs text-[#A38A7E] mt-1">Testing controls for app behavior.</p>
-      </div>
-      <button type="button" id="developer-tools-unlock" onclick="openDeveloperAccessDialog()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
-        Unlock developer tools
-      </button>
-      <p id="developer-access-status" class="text-[11px] text-[#A38A7E]" role="status">Locked</p>
-    </section>
+    <details id="profile-advanced" class="rounded-2xl border border-[#3D2A20] px-4">
+      <summary class="cursor-pointer list-none py-4">
+        <span class="block text-sm font-semibold text-[#FDFBF7]">Advanced</span>
+        <span class="mt-1 block text-[11px] text-[#A38A7E]">Developer options and data deletion</span>
+      </summary>
+      <div class="space-y-4 border-t border-[#3D2A20] pb-4">
+        <section class="space-y-3 pt-4">
+          <div>
+            <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
+            <p class="text-xs text-[#A38A7E] mt-1">Testing controls for app behavior.</p>
+          </div>
+          <button type="button" id="developer-tools-unlock" onclick="openDeveloperAccessDialog()" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">Unlock developer tools</button>
+          <p id="developer-access-status" class="text-[11px] text-[#A38A7E]" role="status">Locked</p>
+        </section>
 
-    <section id="developer-tools-panel" class="hidden card-dark p-5 rounded-2xl space-y-3">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
-          <p class="text-xs text-[#A38A7E] mt-1">These controls are only unlocked for this visit.</p>
-        </div>
-        <button type="button" onclick="lockDeveloperTools()" class="rounded-lg border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Lock</button>
-      </div>
-      <div class="space-y-3">
-        <h3 class="text-sm font-bold text-[#FDFBF7]">Startup animation</h3>
-        <p class="text-xs text-[#A38A7E]">Replay the opening screen and return to Home.</p>
-        <button type="button" onclick="replayStartupScreen()" class="w-full rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Preview startup screen</button>
-      </div>
-      <div class="space-y-3">
-        <h3 class="text-sm font-bold text-[#FDFBF7]">Pro test mode</h3>
-        <p class="text-xs text-[#A38A7E]">Preview Free and Pro features. This switch is for testing.</p>
-        <button type="button" id="pro-test-toggle" onclick="toggleProTestMode()" aria-label="Switch to Pro test mode" aria-pressed="false" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">
-          Switch to Pro test mode
-        </button>
-      </div>
-    </section>
+        <section id="developer-tools-panel" class="hidden space-y-4 border-t border-[#3D2A20] pt-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#FDFBF7]">Developer tools</h2>
+              <p class="text-xs text-[#A38A7E] mt-1">These controls are only unlocked for this visit.</p>
+            </div>
+            <button type="button" onclick="lockDeveloperTools()" class="rounded-lg border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Lock</button>
+          </div>
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-[#FDFBF7]">Startup animation</h3>
+            <p class="text-xs text-[#A38A7E]">Replay the opening screen and return to Home.</p>
+            <button type="button" onclick="replayStartupScreen()" class="w-full rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Preview startup screen</button>
+          </div>
+          <div class="space-y-3 border-t border-[#3D2A20] pt-4">
+            <h3 class="text-sm font-bold text-[#FDFBF7]">Pro test mode</h3>
+            <p class="text-xs text-[#A38A7E]">Preview Free and Pro features. This switch is for testing.</p>
+            <button type="button" id="pro-test-toggle" onclick="toggleProTestMode()" aria-label="Switch to Pro test mode" aria-pressed="false" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">Switch to Pro test mode</button>
+          </div>
+          <div class="space-y-3 border-t border-[#3D2A20] pt-4">
+            <h3 class="text-sm font-bold text-[#FDFBF7]">Squad progress</h3>
+            <p class="text-xs text-[#A38A7E]">Compare monthly goal progress with sample friends.</p>
+            <button type="button" onclick="switchTab('squad')" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-bold text-[#E2B887]">Open Squad progress</button>
+          </div>
+        </section>
 
-    <section class="rounded-2xl border border-red-900/70 bg-red-950/20 p-5 space-y-3">
-      <div>
-        <h2 class="text-sm font-bold text-red-300">Delete all data</h2>
-        <p class="text-xs leading-relaxed text-[#D7C6B8] mt-1">Permanently remove your profile, income, bills, goals, and activity saved on this device. This can’t be undone.</p>
+        <section class="space-y-3 border-t border-red-900/70 pt-4">
+          <div>
+            <h2 class="text-sm font-bold text-red-300">Delete all data</h2>
+            <p class="text-xs leading-relaxed text-[#D7C6B8] mt-1">Permanently remove your profile and all data saved on this device. This can’t be undone.</p>
+          </div>
+          <button type="button" onclick="openDeleteAllDataDialog()" class="w-full rounded-xl border border-red-700 px-4 py-3 text-sm font-bold text-red-300">Delete all my data</button>
+          <p id="delete-all-data-error" class="hidden text-xs text-red-300" role="alert"></p>
+        </section>
       </div>
-      <button type="button" onclick="openDeleteAllDataDialog()" class="w-full rounded-xl border border-red-700 px-4 py-3 text-sm font-bold text-red-300">Delete all my data</button>
-      <p id="delete-all-data-error" class="hidden text-xs text-red-300" role="alert"></p>
-    </section>
+    </details>
     <p id="profile-app-version" class="pb-2 text-center text-[11px] text-[#A38A7E]"></p>
   </main>
 
@@ -1750,10 +1747,6 @@
     <button onclick="switchTab('goals')" id="nav-goals" class="flex flex-1 flex-col items-center text-[#A38A7E]">
       <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="m13 11 7-7m-4 0h4v4"/></svg>
       <span class="text-[9px] font-semibold mt-0.5">Plan</span>
-    </button>
-    <button onclick="switchTab('squad')" id="nav-squad" class="hidden flex flex-1 flex-col items-center text-[#A38A7E]" aria-hidden="true" tabindex="-1">
-      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-3 9h7l-6 11 2-9H6l7-11Z"/></svg>
-      <span class="text-[9px] font-semibold mt-0.5">Squad</span>
     </button>
     <button type="button" onclick="startQuickExpense()" id="nav-add-expense" aria-label="Add expense" class="-mt-5 flex flex-1 flex-col items-center justify-center accent-brass active:scale-95 transition-transform">
       <span class="flex h-12 w-12 items-center justify-center rounded-full bg-brass text-[#170F0B] shadow-lg shadow-black/30 ring-4 ring-[#170F0B]">
@@ -1949,7 +1942,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.6';
+  const APP_VERSION = '1.0.7';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -2522,7 +2515,6 @@
           state.profile = {
             ...parsed.profile,
             email: typeof parsed.profile.email === 'string' ? parsed.profile.email : '',
-            showSquad: parsed.profile.showSquad === true,
             colorScheme: Object.prototype.hasOwnProperty.call(colorSchemes, parsed.profile.colorScheme)
               ? parsed.profile.colorScheme
               : legacyColorSchemes[parsed.profile.colorScheme] || defaultColorScheme,
@@ -2689,14 +2681,7 @@
     updateSoundToggle();
     applyColorScheme();
     renderColorSchemeControl();
-    const showSquad = Boolean(state.profile?.showSquad);
     document.getElementById('profile-allocation-mode').value = getAllocationMode();
-    const squadNav = document.getElementById('nav-squad');
-    const squadVisible = showSquad && Boolean(state.profile);
-    squadNav.classList.toggle('hidden', !squadVisible);
-    squadNav.setAttribute('aria-hidden', String(!squadVisible));
-    squadNav.tabIndex = squadVisible ? 0 : -1;
-    document.getElementById('profile-show-squad').checked = showSquad;
     document.getElementById('profile-plan-status').textContent = state.isPro ? 'Pro' : 'Free';
     document.getElementById('profile-setup-status').textContent = !state.profile
       ? 'Not started'
@@ -3003,26 +2988,6 @@
     renderProfile();
   }
 
-  function setSquadVisibility(visible) {
-    if(!state.profile) return;
-    const previousVisibility = state.profile.showSquad === true;
-    state.profile.showSquad = visible;
-    try {
-      saveData();
-    } catch(storageError) {
-      state.profile.showSquad = previousVisibility;
-      document.getElementById('profile-show-squad').checked = previousVisibility;
-      console.error('Unable to save the Squad visibility preference.', storageError);
-      const error = document.getElementById('profile-preference-error');
-      error.textContent = 'We couldn’t save this preference in your browser. Check your browser storage settings and try again.';
-      error.classList.remove('hidden');
-      return;
-    }
-
-    document.getElementById('profile-preference-error').classList.add('hidden');
-    renderProfile();
-  }
-
   function openDeleteAllDataDialog() {
     document.getElementById('delete-all-data-error').classList.add('hidden');
     document.getElementById('delete-all-data-dialog').showModal();
@@ -3184,7 +3149,7 @@
   }
 
   function setSetupGuideNavigationLock(locked, activeTabId = null) {
-    ['home', 'goals', 'squad', 'oneoffs', 'cashflow', 'profile'].forEach(tabId => {
+    ['home', 'goals', 'oneoffs', 'cashflow', 'profile'].forEach(tabId => {
       const button = document.getElementById(`nav-${tabId}`);
       if(!button) return;
       const disabled = locked && tabId !== activeTabId;
@@ -3205,7 +3170,7 @@
   }
 
   function switchTab(tabId, swipeDirection = null, allowDuringSetup = false) {
-    if(tabId === 'squad' && !state.profile?.showSquad) return;
+    if(tabId === 'squad' && !developerToolsUnlocked) return;
     const setupGuideVisible = isSetupGuideActive();
     const currentTab = document.querySelector('main[id^="tab-"]:not(.hidden)');
     const setupInProgress = isSetupInProgress();
@@ -3319,7 +3284,6 @@
       name: nameInput.value.trim(),
       email: state.profile?.email || '',
       createdAt: state.profile?.createdAt || new Date().toISOString(),
-      showSquad: state.profile?.showSquad === true,
       colorScheme: getProfileColorScheme(),
       setupStep: 'income',
       setupComplete: false
@@ -5135,7 +5099,7 @@
   function navigateBySwipe(currentTab, deltaX, deltaY) {
     if(Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
 
-    const swipeTabs = ['home', 'goals', ...(state.profile?.showSquad ? ['squad'] : []), 'oneoffs', 'cashflow', 'profile'];
+    const swipeTabs = ['home', 'goals', 'oneoffs', 'cashflow', 'profile'];
     const currentIndex = swipeTabs.indexOf(currentTab);
     const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
     if(currentIndex >= 0 && nextIndex >= 0 && nextIndex < swipeTabs.length) {
