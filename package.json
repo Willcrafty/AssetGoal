@@ -1,6 +1,6 @@
 {
   "name": "assetgoal",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "private": true,
   "description": "Mobile-first AssetGoal app with Capacitor iOS and Android shells",
   "scripts": {

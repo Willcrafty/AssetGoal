@@ -72,9 +72,11 @@ AssetGoal keeps working locally without an account. Email/password and Google
 accounts can sync the existing app state across the browser, iOS, and Android.
 During first-time setup, users can choose to create an account or skip it and
 create one later from Profile.
-If both the device and account already have different data, the app asks which
-copy to keep. Choosing the account copy loads it on the device and reconciles
-any local data normalization without repeating the same conflict prompt.
+If both the device and account already have different data, the app offers two
+clearly labeled choices: replace the account data with this device’s data, or
+replace this device’s data with the account copy. Pending local changes are
+settled before checking the account, and a pending upload is flushed when the
+app is backgrounded.
 
 1. Create a Supabase project and open its SQL editor.
 2. Run this SQL to create a private per-user data table:

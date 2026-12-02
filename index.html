@@ -1869,6 +1869,19 @@
     </div>
   </dialog>
 
+  <dialog id="account-data-conflict-dialog" class="goal-delete-dialog" aria-labelledby="account-data-conflict-title" aria-describedby="account-data-conflict-copy">
+    <div class="space-y-4">
+      <div>
+        <h2 id="account-data-conflict-title" class="text-lg font-bold">Choose which data to keep</h2>
+        <p id="account-data-conflict-copy" class="mt-2 text-sm text-[#D7C6B8]">This device and your account have different data. Choose which copy to keep; the other copy will be replaced.</p>
+      </div>
+      <div class="space-y-3">
+        <button type="button" onclick="chooseAccountDataConflict(true)" class="w-full rounded-xl bg-brass px-4 py-3 text-sm font-bold text-[#170F0B]">Replace account data with this device’s data</button>
+        <button type="button" onclick="chooseAccountDataConflict(false)" class="w-full rounded-xl border border-[#806344] px-4 py-3 text-sm font-semibold text-[#FDFBF7]">Replace this device’s data with account data</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="developer-password-dialog" class="goal-delete-dialog" aria-labelledby="developer-password-title">
     <form onsubmit="unlockDeveloperTools(event)" class="space-y-4">
       <div>
@@ -1993,8 +2006,10 @@
   let accountPasswordRecovery = false;
   let accountSyncReady = false;
   let accountSyncTimer = null;
+  let queuedAccountSyncData = null;
   let accountSyncQueue = Promise.resolve();
   let accountSyncBusy = false;
+  let accountDataConflictResolver = null;
   let lastNativeOAuthCode = null;
   const freeExpenseLimit = 3;
   const defaultColorScheme = 'mocha';
@@ -2103,7 +2118,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.11';
+  const APP_VERSION = '1.0.12';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -2946,13 +2961,31 @@
   function queueAccountSync(serialized) {
     if(!supabaseClient || !syncAccount || !accountSyncReady) return;
     clearTimeout(accountSyncTimer);
+    queuedAccountSyncData = serialized;
     accountSyncTimer = setTimeout(() => {
       accountSyncTimer = null;
-      uploadAccountData(serialized).catch(syncError => {
+      const dataToUpload = queuedAccountSyncData;
+      queuedAccountSyncData = null;
+      if(!dataToUpload) return;
+      uploadAccountData(dataToUpload).catch(syncError => {
         console.error('Unable to sync AssetGoal data to the account.', syncError);
         setAccountSyncStatus('Saved on this device, but cloud sync failed. Check your connection and try again.', true);
       });
     }, 700);
+  }
+
+  async function flushQueuedAccountSync() {
+    if(!accountSyncTimer || !queuedAccountSyncData) return;
+    clearTimeout(accountSyncTimer);
+    accountSyncTimer = null;
+    const dataToUpload = queuedAccountSyncData;
+    queuedAccountSyncData = null;
+    try {
+      await uploadAccountData(dataToUpload);
+    } catch(syncError) {
+      console.error('Unable to sync AssetGoal data when the app was backgrounded.', syncError);
+      setAccountSyncStatus('Saved on this device, but cloud sync failed. Check your connection and try again.', true);
+    }
   }
 
   async function storeAccountDataLocally(data) {
@@ -2968,7 +3001,13 @@
   async function syncAccountData() {
     if(!supabaseClient || !syncAccount) return;
     accountSyncReady = false;
+    clearTimeout(accountSyncTimer);
+    accountSyncTimer = null;
+    queuedAccountSyncData = null;
     renderAccountSync();
+    await accountSyncQueue.catch(syncError => {
+      console.error('A queued account sync failed before checking for updates.', syncError);
+    });
     const { data: row, error } = await supabaseClient
       .from(accountSyncTable)
       .select('data')
@@ -3010,13 +3049,12 @@
         renderAccountSync();
         return;
       }
-      const useCloudData = window.confirm(
-        'This device and your account both have different saved data. Select OK to use the account data on this device, or Cancel to keep this device’s data and replace the account copy.'
-      );
-      if(!useCloudData) {
+      const useLocalData = await askWhichAccountDataToKeep();
+      if(useLocalData) {
         await uploadAccountData(JSON.stringify(localData));
         accountSyncReady = true;
         renderAccountSync();
+        setAccountSyncStatus('Your device data replaced the account data and is synced.');
         return;
       }
     }
@@ -3027,6 +3065,21 @@
     renderAccountSync();
     setAccountSyncStatus('Loaded your account data on this device. Reloading…');
     window.location.reload();
+  }
+
+  function chooseAccountDataConflict(useLocalData) {
+    if(!accountDataConflictResolver) return;
+    const resolve = accountDataConflictResolver;
+    accountDataConflictResolver = null;
+    document.getElementById('account-data-conflict-dialog').close();
+    resolve(useLocalData);
+  }
+
+  function askWhichAccountDataToKeep() {
+    return new Promise(resolve => {
+      accountDataConflictResolver = resolve;
+      document.getElementById('account-data-conflict-dialog').showModal();
+    });
   }
 
   async function handleNativeOAuthCallback(event) {
@@ -3268,6 +3321,7 @@
     try {
       clearTimeout(accountSyncTimer);
       accountSyncTimer = null;
+      queuedAccountSyncData = null;
       if(accountSyncReady && hasSavedDeviceData()) {
         await uploadAccountData(JSON.stringify(getCurrentSavedData()));
       }
@@ -3617,6 +3671,7 @@
     try {
       clearTimeout(accountSyncTimer);
       accountSyncTimer = null;
+      queuedAccountSyncData = null;
       if(syncAccount && supabaseClient) {
         await accountSyncQueue.catch(syncError => {
           console.error('A pending cloud sync failed before deleting account data.', syncError);
@@ -5886,6 +5941,7 @@
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'hidden' && state.profile) {
       saveData();
+      flushQueuedAccountSync();
     } else if(document.visibilityState === 'visible' && syncAccount && accountSyncReady) {
       checkAccountUpdates();
     }
@@ -5927,6 +5983,7 @@
     applyColorScheme();
     prepareOnboarding();
     document.getElementById('onboarding-dialog').addEventListener('cancel', event => event.preventDefault());
+    document.getElementById('account-data-conflict-dialog').addEventListener('cancel', event => event.preventDefault());
     updateProTestToggle();
     updateSoundToggle();
     document.getElementById('developer-password-dialog').addEventListener('close', () => {
