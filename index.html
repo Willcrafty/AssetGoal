@@ -2010,6 +2010,7 @@
   let accountSyncQueue = Promise.resolve();
   let accountSyncBusy = false;
   let accountDataConflictResolver = null;
+  let replacingDeviceDataWithCloud = false;
   let lastNativeOAuthCode = null;
   const freeExpenseLimit = 3;
   const defaultColorScheme = 'mocha';
@@ -2118,7 +2119,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.12';
+  const APP_VERSION = '1.1.0';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -2863,7 +2864,7 @@
   }
 
   function saveData() {
-    if(deletingAllData) return;
+    if(deletingAllData || replacingDeviceDataWithCloud) return;
     lastSavedAt = new Date().toISOString();
     const serialized = JSON.stringify(getCurrentSavedData());
     localStorage.setItem(storageKey, serialized);
@@ -3059,8 +3060,14 @@
       }
     }
 
-    await storeAccountDataLocally(row.data);
-    localStorage.setItem(adoptedCloudSnapshotKey, cloudSnapshot);
+    replacingDeviceDataWithCloud = true;
+    try {
+      await storeAccountDataLocally(row.data);
+      localStorage.setItem(adoptedCloudSnapshotKey, cloudSnapshot);
+    } catch(storageError) {
+      replacingDeviceDataWithCloud = false;
+      throw storageError;
+    }
     accountSyncReady = true;
     renderAccountSync();
     setAccountSyncStatus('Loaded your account data on this device. Reloading…');
@@ -5939,6 +5946,7 @@
     touchStart = null;
   }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
+    if(replacingDeviceDataWithCloud) return;
     if(document.visibilityState === 'hidden' && state.profile) {
       saveData();
       flushQueuedAccountSync();
