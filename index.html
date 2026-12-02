@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="theme-loading">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,10 +7,43 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (() => {
+      const outerBackgrounds = {
+        mocha: '#0F0A08',
+        white: '#E9EAEC',
+        black: '#000000',
+        'dark-gray': '#141414',
+        orange: '#1A1008'
+      };
+      const legacySchemes = {
+        warm: 'mocha',
+        ocean: 'dark-gray',
+        forest: 'dark-gray',
+        berry: 'orange',
+        midnight: 'black'
+      };
+      try {
+        const savedState = JSON.parse(localStorage.getItem('assetgoal_state_v13') || '{}');
+        const savedScheme = typeof savedState.profile?.colorScheme === 'string'
+          ? savedState.profile.colorScheme
+          : '';
+        const scheme = Object.prototype.hasOwnProperty.call(outerBackgrounds, savedScheme)
+          ? savedScheme
+          : Object.prototype.hasOwnProperty.call(legacySchemes, savedScheme)
+            ? legacySchemes[savedScheme]
+            : 'mocha';
+        document.documentElement.style.setProperty('--theme-outer-bg', outerBackgrounds[scheme]);
+      } catch (storageError) {
+        console.warn('Saved theme could not be applied before startup.', storageError);
+      }
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <title>AssetGoal Mobile</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="sync-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     html {
@@ -19,6 +52,9 @@
       overflow-x: clip;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    html.theme-loading body {
+      visibility: hidden;
     }
 
     html::-webkit-scrollbar,
@@ -133,43 +169,104 @@
       border-radius: 1.5rem;
     }
     .onboarding-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(5px);
+      background: rgba(7, 5, 4, 0.96);
     }
     .setup-guide {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+      top: calc(env(safe-area-inset-top, 0px) + 1rem);
+      bottom: auto;
       left: 50%;
       width: min(calc(100% - 2rem), 24rem);
-      max-height: calc(100dvh - 10rem - env(safe-area-inset-top, 0px));
+      max-height: min(42dvh, calc(100dvh - 3rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
       overflow-y: auto;
       transform: translateX(-50%);
       z-index: 50;
       overscroll-behavior: contain;
+      border: 1px solid var(--theme-accent, #E2B887);
+      background-image: linear-gradient(145deg, var(--theme-gradient-from, #4A3425), var(--theme-card-bg, #241711));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .mobile-container .setup-guide {
+      border-color: color-mix(in srgb, var(--theme-accent, #E2B887) 42%, var(--theme-border-strong, #806344));
+      background-image:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-accent, #E2B887) 14%, transparent), transparent 16rem),
+        linear-gradient(145deg, color-mix(in srgb, var(--theme-gradient-from, #4A3425) 94%, white), var(--theme-card-bg, #241711));
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), 0 0 34px color-mix(in srgb, var(--theme-accent, #E2B887) 10%, transparent);
+    }
+    .setup-guide-step-label {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #E2B887) 30%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--theme-accent, #E2B887) 9%, transparent);
+    }
+    .setup-guide-progress-track {
+      height: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--theme-accent, #E2B887) 20%, transparent);
+    }
+    .setup-guide-progress-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--theme-accent, #E2B887), #D6A36B);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--theme-accent, #E2B887) 45%, transparent);
+      transition: width 180ms ease;
+    }
+    .mobile-container.setup-guide-active::before {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background:
+        radial-gradient(ellipse at 18% 14%, color-mix(in srgb, var(--theme-accent, #E2B887) 14%, transparent), transparent 38%),
+        radial-gradient(ellipse at 88% 76%, rgba(147, 93, 52, 0.16), transparent 35%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 5px),
+        linear-gradient(150deg, #19120E 0%, #090706 56%, #17100B 100%);
+      content: "";
+      pointer-events: none;
     }
     .mobile-container.setup-guide-active > header,
     .mobile-container.setup-guide-active > nav {
-      filter: blur(2px);
-      opacity: 0.45;
+      visibility: hidden;
     }
     .setup-focus-target {
-      scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 22rem);
+      position: relative;
+      z-index: 32;
+      max-height: max(10rem, calc(100dvh - 22rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+    }
+    .mobile-container .setup-focus-target {
+      border-color: var(--theme-accent, #E2B887);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent, #E2B887) 42%, transparent), 0 18px 48px rgba(0, 0, 0, 0.42);
     }
     main.setup-focus {
-      padding-top: 12rem !important;
-      padding-bottom: calc(100dvh + 8rem) !important;
-    }
-    main.setup-focus > :not(.setup-focus-target) {
-      filter: blur(2px);
-      opacity: 0.45;
-      pointer-events: none;
-      user-select: none;
-    }
-    main.setup-focus .setup-focus-target {
       position: relative;
       z-index: 31;
-      filter: none;
-      opacity: 1;
+      padding-top: 16rem !important;
+      padding-bottom: 1rem !important;
+    }
+    main.setup-focus > :not(.setup-focus-target) {
+      display: none;
+      visibility: hidden;
+    }
+    @media (max-height: 700px) {
+      .setup-guide {
+        top: auto;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+      }
+      main.setup-focus {
+        padding-top: 1rem !important;
+      }
+      .setup-focus-target {
+        max-height: max(6rem, calc(100dvh - 28rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+      }
+    }
+    @media (max-height: 500px) {
+      .setup-guide {
+        max-height: min(34dvh, calc(100dvh - 3rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+      }
     }
     @keyframes tab-swipe-in-from-right {
       from { opacity: 0.55; transform: translate3d(var(--tab-swipe-offset), 0, 0); }
@@ -323,6 +420,13 @@
       transform: translateX(-105%);
       animation: startup-progress 2.35s cubic-bezier(0.3, 0, 0.2, 1) 150ms both;
     }
+    html.theme-loading .startup-screen,
+    html.theme-loading .startup-screen::before,
+    html.theme-loading .startup-screen::after,
+    html.theme-loading .startup-screen *,
+    html.theme-loading .startup-screen-progress::after {
+      animation-play-state: paused;
+    }
     .startup-screen-done {
       visibility: hidden;
       opacity: 0;
@@ -435,9 +539,9 @@
       border: 1px solid var(--theme-border, #3D2A20);
     }
     .expense-row.has-wrapped-name .expense-controls {
-      flex-basis: calc(100% - 3.75rem);
+      flex-basis: auto;
       justify-content: flex-end;
-      margin-left: 3rem;
+      margin-left: auto;
     }
     .accent-brass {
       color: var(--theme-accent, #E2B887);
@@ -942,15 +1046,18 @@
         <input id="onboarding-name" name="name" type="text" autocomplete="name" required maxlength="80" class="mt-1 w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
       </label>
       <p id="onboarding-error" class="hidden text-sm text-red-400" role="alert"></p>
-      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Your profile is saved on this device. Sign-in and syncing between devices aren’t available yet.</p>
+      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Your profile is saved on this device. Set up account sync in Profile to access it on your other devices.</p>
       <button type="submit" class="w-full py-3.5 bg-brass text-[#170F0B] font-extrabold text-sm rounded-xl active:scale-95 transition">Start setup</button>
     </form>
   </dialog>
 
   <aside id="setup-guide" class="setup-guide hidden card-dark rounded-2xl p-4 shadow-xl" aria-live="polite" aria-labelledby="setup-guide-title">
     <div class="flex justify-between items-center gap-3">
-      <p id="setup-guide-progress" class="text-[10px] font-bold uppercase tracking-wider text-[#E2B887]"></p>
+      <p id="setup-guide-progress" class="setup-guide-step-label text-[10px] font-bold uppercase tracking-wider text-[#E2B887]"></p>
       <button id="setup-guide-skip" type="button" onclick="skipSetupGuide()" class="px-2 text-xs text-[#A38A7E] underline">Skip guide</button>
+    </div>
+    <div id="setup-guide-progressbar" class="setup-guide-progress-track mt-2" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+      <span id="setup-guide-progress-fill" class="setup-guide-progress-fill" style="width: 0%"></span>
     </div>
     <h2 id="setup-guide-title" class="mt-2 text-lg font-extrabold text-[#FDFBF7]"></h2>
     <p id="setup-guide-copy" class="mt-1 text-xs leading-relaxed text-[#D7C6B8]"></p>
@@ -1348,7 +1455,7 @@
       </summary>
       <div class="px-4 pb-4 space-y-3">
       <div class="grid grid-cols-2 gap-2">
-        <label class="text-[10px] text-[#A38A7E]">What are you saving for?<input type="text" id="new-goal-name" placeholder="Example: Used car" oninput="updateFormActions()" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full"></label>
+        <label class="text-[10px] text-[#A38A7E]">What are you saving for?<input type="text" id="new-goal-name" placeholder="Example: Car" oninput="updateFormActions()" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full"></label>
         <label class="text-[10px] text-[#A38A7E]">How much will it cost?<input type="text" inputmode="decimal" id="new-goal-cost" placeholder="$0" oninput="updateFormActions()" onblur="formatGoalAmount(this)" class="mt-1 bg-[#170F0B] border border-[#3D2A20] text-xs text-[#FDFBF7] rounded-xl p-2.5 w-full"></label>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -1554,10 +1661,10 @@
         </div>
       </div>
       <div class="flex items-center justify-between gap-3 border-t border-[#3D2A20] pt-4 text-xs">
-        <span class="text-[#A38A7E]">Data stays on this device</span>
+        <span id="profile-storage-label" class="text-[#A38A7E]">Data is saved on this device</span>
         <button type="button" onclick="reopenSetupGuide()" class="font-semibold text-[#E2B887]">Setup guide</button>
       </div>
-      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Sign-in and syncing between devices aren’t available yet.</p>
+      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Your data stays on this device unless you sign in below to sync it securely.</p>
       <details class="border-t border-[#3D2A20] pt-3">
         <summary class="cursor-pointer list-none text-sm font-semibold text-[#E2B887]">Quick monthly check-in</summary>
         <div class="pt-3 space-y-3">
@@ -1569,6 +1676,34 @@
         </div>
       </details>
       <p id="profile-checkin-status" class="text-[11px] text-[#A38A7E]" role="status"></p>
+    </section>
+
+    <section id="profile-sync" class="card-dark p-5 rounded-2xl space-y-3">
+      <div>
+        <h2 class="text-sm font-bold text-[#FDFBF7]">Sync across devices</h2>
+        <p id="sync-account-label" class="text-xs text-[#A38A7E] mt-1">Sign in to sync your data with your other devices.</p>
+      </div>
+      <form id="sync-auth-form" onsubmit="handleAccountAuth(event)" class="space-y-3">
+        <label for="sync-email" class="block text-xs font-semibold text-[#A38A7E]">Email</label>
+        <input id="sync-email" name="email" type="email" autocomplete="email" required class="w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl px-3 py-3">
+        <label for="sync-password" class="block text-xs font-semibold text-[#A38A7E]">Password</label>
+        <input id="sync-password" name="password" type="password" autocomplete="current-password" minlength="8" required class="w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl px-3 py-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="submit" name="action" value="signup" class="rounded-xl border border-[#806344] px-3 py-3 text-xs font-bold text-[#E2B887]">Create account</button>
+          <button type="submit" name="action" value="signin" class="rounded-xl bg-brass px-3 py-3 text-xs font-bold text-[#170F0B]">Sign in</button>
+        </div>
+      </form>
+      <form id="sync-password-recovery-form" onsubmit="saveAccountPassword(event)" class="hidden space-y-3">
+        <label for="sync-new-password" class="block text-xs font-semibold text-[#A38A7E]">New password</label>
+        <input id="sync-new-password" name="password" type="password" autocomplete="new-password" minlength="8" required class="w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl px-3 py-3">
+        <button type="submit" class="w-full rounded-xl bg-brass px-3 py-3 text-xs font-bold text-[#170F0B]">Save new password</button>
+      </form>
+      <button id="sync-reset-password" type="button" onclick="resetAccountPassword()" class="hidden text-xs font-semibold text-[#E2B887] underline">Forgot password?</button>
+      <button id="sync-retry" type="button" onclick="retryAccountSync()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Retry sync</button>
+      <button id="sync-check-updates" type="button" onclick="checkAccountUpdates()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Check for updates</button>
+      <button id="sync-signout" type="button" onclick="signOutOfAccount()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Sign out</button>
+      <p id="sync-setup-note" class="hidden text-xs leading-relaxed text-[#A38A7E]">Cloud sync is not connected yet. Follow the Supabase setup steps in MOBILE.md, then reload this app.</p>
+      <p id="sync-status" class="text-[11px] text-[#A38A7E]" role="status" aria-live="polite"></p>
     </section>
 
     <section id="profile-preferences" class="card-dark p-5 rounded-2xl">
@@ -1712,7 +1847,7 @@
     <div class="space-y-4">
       <div>
         <h2 id="delete-all-data-title" class="text-lg font-bold text-red-300">Delete all your data?</h2>
-        <p id="delete-all-data-copy" class="mt-2 text-sm text-[#D7C6B8]">This permanently deletes your profile and all AssetGoal data saved on this device. You’ll return to the welcome screen. This can’t be undone.</p>
+        <p id="delete-all-data-copy" class="mt-2 text-sm text-[#D7C6B8]">This permanently deletes your profile and all AssetGoal data stored by this app on this device and in your sync account. Any backup you exported must be deleted separately. You’ll return to the welcome screen. This can’t be undone.</p>
       </div>
       <div class="flex gap-3">
         <button type="button" onclick="closeDeleteAllDataDialog()" class="flex-1 rounded-xl border border-[#806344] px-4 py-3 text-sm font-semibold text-[#FDFBF7]">Keep my data</button>
@@ -1833,8 +1968,18 @@
   let editingTransactionId = null;
   let lastSavedAt = null;
   let developerToolsUnlocked = false;
+  let deletingAllData = false;
+  let nativeSaveQueue = Promise.resolve();
   const developerToolsPassword = 'code';
   const storageKey = 'assetgoal_state_v13';
+  const accountSyncTable = 'assetgoal_data';
+  let supabaseClient = null;
+  let syncAccount = null;
+  let accountPasswordRecovery = false;
+  let accountSyncReady = false;
+  let accountSyncTimer = null;
+  let accountSyncQueue = Promise.resolve();
+  let accountSyncBusy = false;
   const freeExpenseLimit = 3;
   const defaultColorScheme = 'mocha';
   const legacyColorSchemes = {
@@ -1953,22 +2098,43 @@
       id: 'income',
       tab: 'cashflow',
       title: 'Add your take-home pay',
-      copy: 'Open “Set up your income” below and enter your pay and how often you’re paid. Your monthly estimate updates as you type.',
+      copy: 'Enter your take-home pay in the income fields shown. Weekly and biweekly schedules use recent paycheck amounts.',
       targetId: 'income-setup-details'
+    },
+    {
+      id: 'frequency',
+      tab: 'cashflow',
+      title: 'Choose your pay schedule',
+      copy: 'Select how often you’re paid. Your monthly income estimate updates automatically.',
+      targetId: 'pay-frequency'
     },
     {
       id: 'bills',
       tab: 'cashflow',
       title: 'Add your monthly bills',
-      copy: 'Enter your housing, bills, food, and other recurring expenses in the bill list. You can edit or add them whenever things change.',
-      targetId: 'expenses-sliders-container'
+      copy: 'Review regular expenses or add a bill such as housing, utilities, or a subscription. This step is optional.',
+      targetId: 'new-exp-name'
     },
     {
-      id: 'goal',
+      id: 'goal-details',
       tab: 'goals',
-      title: 'Create your first savings goal',
-      copy: 'Open “Add a savings goal” below and enter what you’re saving for. Your plan and progress will appear here.',
-      targetId: 'goal-add-details'
+      title: 'Name a savings goal',
+      copy: 'Enter what you’re saving for and its estimated cost. Choose a goal type if it’s a car or home.',
+      targetId: 'new-goal-name'
+    },
+    {
+      id: 'goal-options',
+      tab: 'goals',
+      title: 'Add optional goal details',
+      copy: 'You can set a target date and include extra fees. Both are optional, and you can change them later.',
+      targetId: 'new-goal-date'
+    },
+    {
+      id: 'goal-add',
+      tab: 'goals',
+      title: 'Add your goal to the plan',
+      copy: 'When the name and cost are ready, tap “Add to my plan.” Your savings plan will appear below.',
+      targetId: 'add-goal-btn'
     }
   ];
 
@@ -2241,7 +2407,7 @@
       budget.expenseItems = expenseItems;
     }
 
-    if(changed) saveData();
+    if(changed && state.profile) saveData();
     return budget;
   }
 
@@ -2640,9 +2806,8 @@
     }
   }
 
-  function saveData() {
-    lastSavedAt = new Date().toISOString();
-    const serialized = JSON.stringify({
+  function getCurrentSavedData() {
+    return {
       isPro: state.isPro,
       soundEnabled: state.soundEnabled,
       lastSavedAt,
@@ -2663,14 +2828,333 @@
       emergencyFund: state.emergencyFund,
       retirement: state.retirement,
       goals: state.goals
+    };
+  }
+
+  function saveData() {
+    if(deletingAllData) return;
+    lastSavedAt = new Date().toISOString();
+    const serialized = JSON.stringify(getCurrentSavedData());
+    localStorage.setItem(storageKey, serialized);
+    localStorage.setItem('assetgoal_autobackup_v1', serialized);
+    queueAccountSync(serialized);
+    const preferences = window.Capacitor?.Plugins?.Preferences;
+    if(preferences?.set) {
+      nativeSaveQueue = nativeSaveQueue
+        .then(() => preferences.set({ key: storageKey, value: serialized }))
+        .catch(storageError => {
+          console.error('Unable to save AssetGoal data to native storage.', storageError);
+        });
+    }
+  }
+
+  function setAccountSyncStatus(message, isError = false) {
+    const status = document.getElementById('sync-status');
+    if(!status) return;
+    status.textContent = message;
+    status.classList.toggle('text-red-300', isError);
+    status.classList.toggle('text-[#A38A7E]', !isError);
+  }
+
+  function renderAccountSync() {
+    const form = document.getElementById('sync-auth-form');
+    if(!form) return;
+    const configured = Boolean(supabaseClient);
+    const signedIn = Boolean(syncAccount);
+    const recoveringPassword = accountPasswordRecovery;
+    form.classList.toggle('hidden', !configured || signedIn || recoveringPassword);
+    document.getElementById('sync-password-recovery-form').classList.toggle('hidden', !recoveringPassword);
+    document.getElementById('sync-signout').classList.toggle('hidden', !signedIn || recoveringPassword);
+    document.getElementById('sync-signout').disabled = accountSyncBusy;
+    document.getElementById('sync-retry').classList.toggle('hidden', !signedIn || accountSyncReady || accountSyncBusy || recoveringPassword);
+    document.getElementById('sync-check-updates').classList.toggle('hidden', !signedIn || !accountSyncReady || accountSyncBusy || recoveringPassword);
+    document.getElementById('sync-reset-password').classList.toggle('hidden', !configured || signedIn || recoveringPassword);
+    document.getElementById('sync-setup-note').classList.toggle('hidden', configured);
+    document.getElementById('sync-account-label').textContent = recoveringPassword
+      ? 'Choose a new password for your account.'
+      : signedIn
+      ? `Signed in as ${syncAccount.email || 'your account'}.`
+      : 'Create an account or sign in to sync your data with your other devices.';
+    document.getElementById('profile-storage-label').textContent = signedIn && accountSyncReady
+      ? 'Account sync is on'
+      : 'Data is saved on this device';
+    if(configured && !signedIn && !document.getElementById('sync-status').textContent) {
+      setAccountSyncStatus('Your data is saved on this device until you sign in.');
+    }
+  }
+
+  function getSyncComparableData(data) {
+    const comparable = JSON.parse(JSON.stringify(data));
+    delete comparable.isPro;
+    delete comparable.lastSavedAt;
+    return comparable;
+  }
+
+  function sortSyncKeys(value) {
+    if(Array.isArray(value)) return value.map(sortSyncKeys);
+    if(!value || typeof value !== 'object') return value;
+    return Object.keys(value).sort().reduce((sorted, key) => {
+      sorted[key] = sortSyncKeys(value[key]);
+      return sorted;
+    }, {});
+  }
+
+  function areSyncStatesEqual(first, second) {
+    return JSON.stringify(sortSyncKeys(getSyncComparableData(first))) ===
+      JSON.stringify(sortSyncKeys(getSyncComparableData(second)));
+  }
+
+  function hasSavedDeviceData() {
+    return Boolean(localStorage.getItem(storageKey) || lastSavedAt || state.profile);
+  }
+
+  async function uploadAccountData(serialized) {
+    if(!supabaseClient || !syncAccount) return;
+    const data = JSON.parse(serialized);
+    delete data.isPro;
+    const previousUpload = accountSyncQueue;
+    accountSyncQueue = previousUpload.catch(() => {}).then(async () => {
+      setAccountSyncStatus('Syncing your data…');
+      const { error } = await supabaseClient
+        .from(accountSyncTable)
+        .upsert({ user_id: syncAccount.id, data }, { onConflict: 'user_id' });
+      if(error) throw error;
+      setAccountSyncStatus(`Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`);
     });
+    await accountSyncQueue;
+  }
+
+  function queueAccountSync(serialized) {
+    if(!supabaseClient || !syncAccount || !accountSyncReady) return;
+    clearTimeout(accountSyncTimer);
+    accountSyncTimer = setTimeout(() => {
+      accountSyncTimer = null;
+      uploadAccountData(serialized).catch(syncError => {
+        console.error('Unable to sync AssetGoal data to the account.', syncError);
+        setAccountSyncStatus('Saved on this device, but cloud sync failed. Check your connection and try again.', true);
+      });
+    }, 700);
+  }
+
+  async function storeAccountDataLocally(data) {
+    const localData = { ...data, isPro: state.isPro };
+    if(typeof localData.lastSavedAt !== 'string') localData.lastSavedAt = new Date().toISOString();
+    const serialized = JSON.stringify(localData);
     localStorage.setItem(storageKey, serialized);
     localStorage.setItem('assetgoal_autobackup_v1', serialized);
     const preferences = window.Capacitor?.Plugins?.Preferences;
-    if(preferences?.set) {
-      preferences.set({ key: storageKey, value: serialized }).catch(storageError => {
-        console.error('Unable to save AssetGoal data to native storage.', storageError);
+    if(preferences?.set) await preferences.set({ key: storageKey, value: serialized });
+  }
+
+  async function syncAccountData() {
+    if(!supabaseClient || !syncAccount) return;
+    accountSyncReady = false;
+    renderAccountSync();
+    const { data: row, error } = await supabaseClient
+      .from(accountSyncTable)
+      .select('data')
+      .eq('user_id', syncAccount.id)
+      .maybeSingle();
+    if(error) throw error;
+    if(!row) {
+      if(hasSavedDeviceData()) {
+        await uploadAccountData(JSON.stringify(getCurrentSavedData()));
+      } else {
+        setAccountSyncStatus('Signed in. Your data will sync after you create your profile.');
+      }
+      accountSyncReady = true;
+      renderAccountSync();
+      return;
+    }
+    if(!row.data || typeof row.data !== 'object' || Array.isArray(row.data)) {
+      throw new Error('The saved cloud data is not in the expected format.');
+    }
+
+    const localData = getCurrentSavedData();
+    const hasLocalData = hasSavedDeviceData();
+    if(hasLocalData && areSyncStatesEqual(localData, row.data)) {
+      setAccountSyncStatus('Your account and this device are synced.');
+      accountSyncReady = true;
+      renderAccountSync();
+      return;
+    }
+    if(hasLocalData) {
+      const useCloudData = window.confirm(
+        'This device and your account both have different saved data. Select OK to use the account data on this device, or Cancel to keep this device’s data and replace the account copy.'
+      );
+      if(!useCloudData) {
+        await uploadAccountData(JSON.stringify(localData));
+        accountSyncReady = true;
+        renderAccountSync();
+        return;
+      }
+    }
+
+    await storeAccountDataLocally(row.data);
+    accountSyncReady = true;
+    renderAccountSync();
+    setAccountSyncStatus('Loaded your account data on this device. Reloading…');
+    window.location.reload();
+  }
+
+  async function initializeAccountSync() {
+    const config = window.ASSETGOAL_SYNC_CONFIG || {};
+    if(!config.url || !config.anonKey) {
+      renderAccountSync();
+      if(window.ASSETGOAL_SYNC_CONFIG && (config.url || config.anonKey)) {
+        setAccountSyncStatus('Sync setup is incomplete. Your local data is unaffected.', true);
+      }
+      return;
+    }
+
+    try {
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      supabaseClient = createClient(config.url, config.anonKey);
+      const { data, error } = await supabaseClient.auth.getSession();
+      if(error) throw error;
+      syncAccount = data.session?.user || null;
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if(event === 'PASSWORD_RECOVERY') accountPasswordRecovery = true;
+        if(event === 'SIGNED_OUT') accountPasswordRecovery = false;
+        syncAccount = session?.user || null;
+        if(!syncAccount) accountSyncReady = false;
+        renderAccountSync();
       });
+      renderAccountSync();
+      if(syncAccount) {
+        accountSyncBusy = true;
+        renderAccountSync();
+        try {
+          await syncAccountData();
+        } catch(syncError) {
+          console.error('Unable to load AssetGoal account data.', syncError);
+          setAccountSyncStatus('Signed in, but cloud sync failed. Your data on this device is unchanged.', true);
+        } finally {
+          accountSyncBusy = false;
+          renderAccountSync();
+        }
+      }
+    } catch(syncError) {
+      console.error('Unable to initialize account sync.', syncError);
+      setAccountSyncStatus('Could not connect to account sync. Your local data is unaffected.', true);
+      renderAccountSync();
+    }
+  }
+
+  async function handleAccountAuth(event) {
+    event.preventDefault();
+    if(!supabaseClient || accountSyncBusy) return;
+    const form = event.currentTarget;
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+    const action = event.submitter?.value;
+    accountSyncBusy = true;
+    try {
+      setAccountSyncStatus(action === 'signup' ? 'Creating your account…' : 'Signing in…');
+      const result = action === 'signup'
+        ? await supabaseClient.auth.signUp({ email, password })
+        : await supabaseClient.auth.signInWithPassword({ email, password });
+      if(result.error) throw result.error;
+      syncAccount = result.data.session?.user || null;
+      accountSyncReady = false;
+      renderAccountSync();
+      if(!result.data.session) {
+        setAccountSyncStatus('Check your email to confirm your account, then sign in here.');
+        return;
+      }
+      await syncAccountData();
+      form.elements.password.value = '';
+    } catch(authError) {
+      console.error('Account sign-in or creation failed.', authError);
+      setAccountSyncStatus(authError.message || 'Account access failed. Check your details and try again.', true);
+    } finally {
+      accountSyncBusy = false;
+      renderAccountSync();
+    }
+  }
+
+  async function checkAccountUpdates() {
+    if(!supabaseClient || !syncAccount || !accountSyncReady || accountSyncBusy) return;
+    accountSyncBusy = true;
+    renderAccountSync();
+    try {
+      await syncAccountData();
+    } catch(syncError) {
+      console.error('Unable to check for AssetGoal account updates.', syncError);
+      setAccountSyncStatus('Could not check for updates. Your device data is unchanged; try again.', true);
+    } finally {
+      accountSyncBusy = false;
+      renderAccountSync();
+    }
+  }
+
+  async function resetAccountPassword() {
+    if(!supabaseClient) return;
+    const email = document.getElementById('sync-email').value.trim();
+    if(!email) {
+      setAccountSyncStatus('Enter your email first, then choose Forgot password.');
+      return;
+    }
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split('?')[0]
+      });
+      if(error) throw error;
+      setAccountSyncStatus('If an account exists for that email, a password reset link is on its way.');
+    } catch(resetError) {
+      console.error('Unable to send the account password reset email.', resetError);
+      setAccountSyncStatus(resetError.message || 'Could not send a reset email. Try again later.', true);
+    }
+  }
+
+  async function saveAccountPassword(event) {
+    event.preventDefault();
+    if(!supabaseClient || !accountPasswordRecovery) return;
+    const password = event.currentTarget.elements.password.value;
+    try {
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if(error) throw error;
+      accountPasswordRecovery = false;
+      event.currentTarget.reset();
+      renderAccountSync();
+      setAccountSyncStatus('Your password has been updated.');
+    } catch(passwordError) {
+      console.error('Unable to update the AssetGoal account password.', passwordError);
+      setAccountSyncStatus(passwordError.message || 'Could not update your password. Try again.', true);
+    }
+  }
+
+  async function retryAccountSync() {
+    if(!supabaseClient || !syncAccount || accountSyncBusy) return;
+    accountSyncBusy = true;
+    try {
+      await syncAccountData();
+    } catch(syncError) {
+      console.error('Unable to retry AssetGoal account sync.', syncError);
+      setAccountSyncStatus('Could not sync yet. Your device data is unchanged; check your connection and retry.', true);
+    } finally {
+      accountSyncBusy = false;
+      renderAccountSync();
+    }
+  }
+
+  async function signOutOfAccount() {
+    if(!supabaseClient || !syncAccount || accountSyncBusy) return;
+    try {
+      clearTimeout(accountSyncTimer);
+      accountSyncTimer = null;
+      if(accountSyncReady && hasSavedDeviceData()) {
+        await uploadAccountData(JSON.stringify(getCurrentSavedData()));
+      }
+      const { error } = await supabaseClient.auth.signOut();
+      if(error) throw error;
+      syncAccount = null;
+      accountSyncReady = false;
+      renderAccountSync();
+      setAccountSyncStatus('Signed out. Your data remains saved on this device.');
+    } catch(signOutError) {
+      console.error('Unable to sign out of the AssetGoal account.', signOutError);
+      setAccountSyncStatus(signOutError.message || 'Could not safely finish signing out. Try again.', true);
     }
   }
 
@@ -2999,29 +3483,59 @@
 
   async function confirmDeleteAllData() {
     const error = document.getElementById('delete-all-data-error');
+    if(accountSyncBusy) {
+      error.textContent = 'Wait for account sync to finish, then try deleting your data again.';
+      error.classList.remove('hidden');
+      return;
+    }
+    deletingAllData = true;
     try {
+      clearTimeout(accountSyncTimer);
+      accountSyncTimer = null;
+      if(syncAccount && supabaseClient) {
+        await accountSyncQueue.catch(syncError => {
+          console.error('A pending cloud sync failed before deleting account data.', syncError);
+        });
+        const { error: cloudDeleteError } = await supabaseClient
+          .from(accountSyncTable)
+          .delete()
+          .eq('user_id', syncAccount.id);
+        if(cloudDeleteError) throw cloudDeleteError;
+      }
       for(let index = localStorage.length - 1; index >= 0; index--) {
         const key = localStorage.key(index);
         if(key && key.startsWith('assetgoal_')) localStorage.removeItem(key);
       }
+      for(let index = sessionStorage.length - 1; index >= 0; index--) {
+        const key = sessionStorage.key(index);
+        if(key && key.startsWith('assetgoal_')) sessionStorage.removeItem(key);
+      }
     } catch(storageError) {
-      console.error('Unable to delete all AssetGoal data from browser storage.', storageError);
-      error.textContent = 'We couldn’t delete your data from this browser. Check your browser storage settings and try again.';
+      deletingAllData = false;
+      console.error('Unable to delete all AssetGoal data from the account or browser storage.', storageError);
+      error.textContent = 'We couldn’t delete all your data. Check your connection and storage settings, then try again.';
       error.classList.remove('hidden');
       return;
     }
     const preferences = window.Capacitor?.Plugins?.Preferences;
-    if(preferences?.remove) {
+    if(preferences) {
       try {
-        await preferences.remove({ key: storageKey });
+        await nativeSaveQueue;
+        if(!preferences.keys || !preferences.remove) {
+          throw new Error('Native storage does not support listing and removing saved keys.');
+        }
+        const result = await preferences.keys();
+        await Promise.all(result.keys
+          .filter(key => key.startsWith('assetgoal_'))
+          .map(key => preferences.remove({ key })));
       } catch(storageError) {
+        deletingAllData = false;
         console.error('Unable to delete AssetGoal data from native storage.', storageError);
         error.textContent = 'Your browser data was deleted, but native app storage could not be cleared.';
         error.classList.remove('hidden');
         return;
       }
     }
-    sessionStorage.setItem('assetgoal_start_fresh', 'true');
     window.location.reload();
   }
 
@@ -3102,11 +3616,10 @@
   }
 
   function isSetupStepComplete(stepId = state.profile?.setupStep) {
-    if(stepId === 'income') return Number(state.monthlyIncome) > 0;
-    if(stepId === 'bills') {
-      return true;
-    }
-    if(stepId === 'goal') return state.goals.length > 0;
+    if(stepId === 'income' || stepId === 'frequency') return Number(state.monthlyIncome) > 0;
+    if(stepId === 'bills' || stepId === 'goal-options') return true;
+    if(stepId === 'goal-details') return state.goals.length > 0 || !document.getElementById('add-goal-btn').disabled;
+    if(stepId === 'goal-add') return state.goals.length > 0;
     return false;
   }
 
@@ -3126,14 +3639,21 @@
     skipButton.disabled = false;
     skipButton.classList.remove('opacity-50', 'cursor-not-allowed');
     const hasMonthlyBills = state.expenses.some(expense => Number(expense.amount) > 0);
-    document.getElementById('setup-guide-requirement').textContent =
-      state.profile.setupStep === 'bills' && !hasMonthlyBills
-        ? 'Adding bills is optional. Continue whenever you’re ready.'
-        : complete
-          ? 'This step is complete. Continue when you’re ready.'
-          : state.profile.setupStep === 'income'
-            ? 'Enter your take-home pay in the income section to continue.'
-            : 'Create your first savings goal to continue.';
+    let requirement = 'This step is complete. Continue when you’re ready.';
+    if(state.profile.setupStep === 'bills' && !hasMonthlyBills) {
+      requirement = 'Adding bills is optional. Continue whenever you’re ready.';
+    } else if(state.profile.setupStep === 'goal-options') {
+      requirement = 'These details are optional. Continue when you’re ready.';
+    } else if(state.profile.setupStep === 'goal-add' && state.goals.length === 0) {
+      requirement = 'Tap “Add to my plan” in the highlighted form to continue.';
+    } else if(!complete && state.profile.setupStep === 'income') {
+      requirement = 'Enter your take-home pay in the income section to continue.';
+    } else if(!complete && state.profile.setupStep === 'frequency') {
+      requirement = 'Enter your take-home pay above to continue.';
+    } else if(!complete) {
+      requirement = 'Enter a goal name and cost to continue.';
+    }
+    document.getElementById('setup-guide-requirement').textContent = requirement;
   }
 
   function clearSetupGuideFocus() {
@@ -3147,6 +3667,27 @@
     });
     document.querySelector('.mobile-container').classList.remove('setup-guide-active');
   }
+
+  function isSetupGuideScrollAllowed(target) {
+    const element = target instanceof Element ? target : target?.parentElement;
+    return Boolean(element?.closest('#setup-guide, .setup-focus-target, #setup-skip-dialog'));
+  }
+
+  document.addEventListener('wheel', event => {
+    if(isSetupGuideActive() && !isSetupGuideScrollAllowed(event.target)) event.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('touchmove', event => {
+    if(isSetupGuideActive() && !isSetupGuideScrollAllowed(event.target)) event.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('keydown', event => {
+    if(!isSetupGuideActive() || isSetupGuideScrollAllowed(event.target)) return;
+    if(event.target instanceof Element && event.target.closest('button, input, select, textarea, summary, [contenteditable="true"]')) return;
+    if(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+      event.preventDefault();
+    }
+  });
 
   function setSetupGuideNavigationLock(locked, activeTabId = null) {
     ['home', 'goals', 'oneoffs', 'cashflow', 'profile'].forEach(tabId => {
@@ -3201,10 +3742,11 @@
     if(tabId === 'pro' && setupGuideVisible && setupInProgress) {
       setupGuide.classList.add('hidden');
       proTab.dataset.setupGuideSuspended = 'true';
+      clearSetupGuideFocus();
     } else if(tabId === setupTabId && setupInProgress &&
       proTab.dataset.setupGuideSuspended === 'true') {
-      setupGuide.classList.remove('hidden');
       delete proTab.dataset.setupGuideSuspended;
+      startSetupGuide(state.profile.setupStep);
     }
     if(tabId === 'squad') renderSquad();
     const activeNav = document.getElementById(`nav-${tabId}`);
@@ -3305,12 +3847,18 @@
 
   function startSetupGuide(stepId = state.profile?.setupStep) {
     if(!state.profile || state.profile.setupComplete) return;
-    const step = setupGuideSteps.find(item => item.id === stepId) || setupGuideSteps[0];
+    const restoredStepId = stepId === 'goal' ? 'goal-details' : stepId;
+    const step = setupGuideSteps.find(item => item.id === restoredStepId) || setupGuideSteps[0];
     clearSetupGuideFocus();
     state.profile.setupStep = step.id;
     const stepIndex = setupGuideSteps.indexOf(step);
     document.getElementById('setup-guide-progress').textContent =
       `Step ${stepIndex + 1} of ${setupGuideSteps.length}`;
+    const progressBar = document.getElementById('setup-guide-progressbar');
+    progressBar.setAttribute('aria-valuemax', String(setupGuideSteps.length));
+    progressBar.setAttribute('aria-valuenow', String(stepIndex + 1));
+    document.getElementById('setup-guide-progress-fill').style.width =
+      `${((stepIndex + 1) / setupGuideSteps.length) * 100}%`;
     document.getElementById('setup-guide-title').textContent = step.title;
     document.getElementById('setup-guide-copy').textContent = step.copy;
     const setupSummary = document.getElementById('setup-guide-summary');
@@ -3321,24 +3869,21 @@
       setupSummary.textContent = `${incomeStatus} · ${billsStatus} · ${goalStatus}`;
     }
     const nextButton = document.getElementById('setup-guide-next');
-    nextButton.textContent = step.id === 'goal' ? 'Finish setup' : 'Next';
+    nextButton.textContent = step.id === 'goal-add' ? 'Finish setup' : 'Next';
     document.getElementById('setup-guide').classList.remove('hidden');
 
     if(document.querySelector(`main#tab-${step.tab}.hidden`)) switchTab(step.tab, null, true);
     const target = document.getElementById(step.targetId);
-    const focusTarget = step.id === 'bills' ? target.closest('.card-dark') : target;
+    const focusTarget = target.closest('.card-dark') || target;
     const activeMain = focusTarget.closest('main');
-    if(step.id === 'bills') {
-      focusTarget.classList.add('setup-focus-target');
-    } else {
-      focusTarget.classList.add('setup-focus-target');
-    }
+    focusTarget.classList.add('setup-focus-target');
     activeMain.classList.add('setup-focus');
     Array.from(activeMain.children).forEach(child => {
       if(child !== focusTarget) child.setAttribute('inert', '');
     });
     document.querySelector('.mobile-container').classList.add('setup-guide-active');
-    if(step.id === 'income' || step.id === 'goal') target.open = true;
+    const targetDetails = target.closest('details');
+    if(targetDetails) targetDetails.open = true;
     setSetupGuideNavigationLock(true, step.tab);
     updateSetupGuideActions();
     window.setTimeout(() => focusTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -5207,11 +5752,14 @@
     touchStart = null;
   }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
-    if(document.visibilityState === 'hidden' && state.profile) saveData();
+    if(document.visibilityState === 'hidden' && state.profile) {
+      saveData();
+    } else if(document.visibilityState === 'visible' && syncAccount && accountSyncReady) {
+      checkAccountUpdates();
+    }
   });
 
   const STARTUP_SCREEN_DURATION_MS = 2500;
-  const startupScreenStartedAt = performance.now();
   let startupScreenDismissTimer = null;
 
   function scheduleStartupScreenDismiss(delay, returnTab = null) {
@@ -5243,11 +5791,7 @@
 
   window.onload = async () => {
     await loadSavedData();
-    const startedFresh = sessionStorage.getItem('assetgoal_start_fresh') === 'true';
-    if(startedFresh) {
-      sessionStorage.removeItem('assetgoal_start_fresh');
-      state.profile = null;
-    }
+    initializeAccountSync();
     applyColorScheme();
     prepareOnboarding();
     document.getElementById('onboarding-dialog').addEventListener('cancel', event => event.preventDefault());
@@ -5288,12 +5832,14 @@
     renderOneOffs();
     updateFormActions();
     renderApp();
-    if(startedFresh || !state.profile) {
+    if(!state.profile) {
       document.getElementById('onboarding-dialog').showModal();
     } else {
       document.getElementById('home-greeting').textContent = `Welcome, ${state.profile.name}`;
       if(!state.profile.setupComplete) startSetupGuide();
     }
+    const startupScreenStartedAt = performance.now();
+    document.documentElement.classList.remove('theme-loading');
     if('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
       let reloadedForServiceWorkerUpdate = false;
