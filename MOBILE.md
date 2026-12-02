@@ -5,8 +5,10 @@ Android apps share this one UI codebase, but the screens are still rendered
 from the bundled web assets. A fully native Swift/Kotlin rewrite would be a
 different project and would require maintaining two app implementations.
 
-The browser app stays in `index.html`. Capacitor copies it into the generated
-`www/` directory and uses that same web app for the iOS and Android shells.
+The app's HTML entry point is `index.html`; its stylesheet and main script are
+in `styles.css` and `app.js`. `npm run build:web` assembles these assets in the
+generated `www/` directory for Capacitor to package in the iOS and Android
+apps.
 
 ## Requirements
 
@@ -97,6 +99,29 @@ app is backgrounded.
      to authenticated
      using ((select auth.uid()) = user_id)
      with check ((select auth.uid()) = user_id);
+
+   create or replace function public.delete_current_user()
+   returns void
+   language plpgsql
+   security definer
+   set search_path = ''
+   as $$
+   declare
+     current_user_id uuid := auth.uid();
+   begin
+     if current_user_id is null then
+       raise exception 'Authentication required';
+     end if;
+
+     delete from auth.users where id = current_user_id;
+     if not found then
+       raise exception 'Account not found';
+     end if;
+   end;
+   $$;
+
+   revoke all on function public.delete_current_user() from public, anon;
+   grant execute on function public.delete_current_user() to authenticated;
    ```
 
 3. Copy the project URL and its public publishable/anon key into `url` and
@@ -118,7 +143,13 @@ app is backgrounded.
 The app stores one JSON state per signed-in user and syncs changes after a short
 delay. When both the device and account already contain different data, it asks
 which copy to keep. Account data is protected by the table's row-level security
-policy; the app never needs an admin/service key. Deleting all app data also
-deletes that account's synced state. Supabase Free projects can pause after a
-week without activity, so syncing may be temporarily unavailable until the
-project is resumed.
+policy; the app never needs an admin/service key. Deleting all app data always
+deletes the signed-in user's Supabase Auth account and synced state (the data
+table's foreign key cascades). The `delete_current_user` function above must be
+installed for account deletion; if it is missing, deletion stops without clearing
+local data and asks the app administrator to configure it. Google is used only
+for sign-in: the app does not store user app data in Google Cloud, and deleting
+an app account does not delete the user's Google account or the app's shared
+Google Cloud OAuth configuration.
+Supabase Free projects can pause after a week without activity, so syncing may
+be temporarily unavailable until the project is resumed.
