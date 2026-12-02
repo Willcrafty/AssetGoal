@@ -1986,6 +1986,7 @@
   const developerToolsPassword = 'code';
   const storageKey = 'assetgoal_state_v13';
   const accountSyncTable = 'assetgoal_data';
+  const adoptedCloudSnapshotKey = 'assetgoal_adopted_cloud_snapshot_v1';
   const nativeOAuthRedirectUrl = 'com.assetgoal.app://auth/callback';
   let supabaseClient = null;
   let syncAccount = null;
@@ -2102,7 +2103,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.10';
+  const APP_VERSION = '1.0.11';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -2915,8 +2916,11 @@
   }
 
   function areSyncStatesEqual(first, second) {
-    return JSON.stringify(sortSyncKeys(getSyncComparableData(first))) ===
-      JSON.stringify(sortSyncKeys(getSyncComparableData(second)));
+    return getSyncComparableSerializedData(first) === getSyncComparableSerializedData(second);
+  }
+
+  function getSyncComparableSerializedData(data) {
+    return JSON.stringify(sortSyncKeys(getSyncComparableData(data)));
   }
 
   function hasSavedDeviceData() {
@@ -2987,13 +2991,25 @@
 
     const localData = getCurrentSavedData();
     const hasLocalData = hasSavedDeviceData();
+    const cloudSnapshot = `${syncAccount.id}:${getSyncComparableSerializedData(row.data)}`;
     if(hasLocalData && areSyncStatesEqual(localData, row.data)) {
+      if(localStorage.getItem(adoptedCloudSnapshotKey) === cloudSnapshot) {
+        localStorage.removeItem(adoptedCloudSnapshotKey);
+      }
       setAccountSyncStatus('Your account and this device are synced.');
       accountSyncReady = true;
       renderAccountSync();
       return;
     }
     if(hasLocalData) {
+      if(localStorage.getItem(adoptedCloudSnapshotKey) === cloudSnapshot) {
+        await uploadAccountData(JSON.stringify(localData));
+        localStorage.removeItem(adoptedCloudSnapshotKey);
+        setAccountSyncStatus('Your account data was loaded and synced.');
+        accountSyncReady = true;
+        renderAccountSync();
+        return;
+      }
       const useCloudData = window.confirm(
         'This device and your account both have different saved data. Select OK to use the account data on this device, or Cancel to keep this device’s data and replace the account copy.'
       );
@@ -3006,6 +3022,7 @@
     }
 
     await storeAccountDataLocally(row.data);
+    localStorage.setItem(adoptedCloudSnapshotKey, cloudSnapshot);
     accountSyncReady = true;
     renderAccountSync();
     setAccountSyncStatus('Loaded your account data on this device. Reloading…');
