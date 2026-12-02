@@ -31,8 +31,10 @@ generated native projects.
 Before release, change the example application ID in `capacitor.config.json` to
 an ID owned by the publisher, configure signing and store listings in the native
 IDE, and provide production app icons and launch screens. The current CSS and layout support safe areas, touch input, and small screens.
-The web build includes an installable manifest, a basic cached app shell, and a
-simple SVG app icon. Tailwind, Chart.js, and the font are still loaded from
+The web build includes an installable manifest, a cached app shell, and a simple
+SVG app icon. Its service worker checks for updates on launch and when the app
+returns to the foreground, revalidates same-origin requests, and falls back to
+cached content offline. Tailwind, Chart.js, and the font are still loaded from
 public CDNs, so fully offline charts require bundling those assets locally
 before release. Add an offline smoke test for the native shell.
 

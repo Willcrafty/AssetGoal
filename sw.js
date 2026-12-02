@@ -21,10 +21,14 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if(event.request.method !== 'GET') return;
   event.respondWith((async () => {
+    const isSameOrigin = new URL(event.request.url).origin === self.location.origin;
     const cached = await caches.match(event.request);
     let response;
     try {
-      response = await fetch(event.request);
+      response = await fetch(
+        event.request,
+        isSameOrigin ? { cache: 'no-cache' } : undefined
+      );
     } catch(error) {
       if(cached) return cached;
       if(event.request.mode === 'navigate') {
@@ -34,7 +38,7 @@ self.addEventListener('fetch', event => {
       throw error;
     }
 
-    if(response.ok && new URL(event.request.url).origin === self.location.origin) {
+    if(response.ok && isSameOrigin) {
       try {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(event.request, response.clone());
