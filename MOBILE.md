@@ -68,8 +68,10 @@ dataset.
 
 ## Optional account sync
 
-AssetGoal keeps working locally without an account. To enable email/password
-accounts and sync the existing app state across the browser, iOS, and Android:
+AssetGoal keeps working locally without an account. Email/password and Google
+accounts can sync the existing app state across the browser, iOS, and Android.
+During first-time setup, users can choose to create an account or skip it and
+create one later from Profile.
 
 1. Create a Supabase project and open its SQL editor.
 2. Run this SQL to create a private per-user data table:
@@ -95,11 +97,18 @@ accounts and sync the existing app state across the browser, iOS, and Android:
 3. Copy the project URL and its public publishable/anon key into `url` and
    `anonKey` in `sync-config.js`. Never put a `service_role` or secret key in
    this app.
-4. In Supabase Auth, enable email/password sign-in and set the site's allowed
-   redirect URLs to the address where the web app is hosted. Email confirmation
-   should remain enabled.
-5. Run `npm run build:web` and rebuild/sync the Capacitor apps with
-   `npm run cap:sync`.
+4. In Google Cloud Console, configure the OAuth consent screen and create a
+   Google OAuth client ID for a web application. Add the callback URL shown in
+   Supabase Auth > Providers > Google as an authorized redirect URI in Google
+   Cloud. Enter the Google client ID and client secret in the Supabase Google
+   provider settings; never put the client secret in this app.
+5. In Supabase Auth, enable email/password and Google sign-in. Set the Site URL
+   to `https://willcrafty.github.io/AssetGoal/` and add these Redirect URLs:
+   `https://willcrafty.github.io/AssetGoal/` and
+   `com.assetgoal.app://auth/callback`. Keep email confirmation enabled.
+6. Run `npm run build:web` and rebuild/sync the Capacitor apps with
+   `npm run cap:sync`. Reinstall the native apps so the new deep-link callback
+   registration is included.
 
 The app stores one JSON state per signed-in user and syncs changes after a short
 delay. When both the device and account already contain different data, it asks

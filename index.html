@@ -1045,8 +1045,19 @@
       <label class="block text-xs text-[#A38A7E]">Your name
         <input id="onboarding-name" name="name" type="text" autocomplete="name" required maxlength="80" class="mt-1 w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl p-3">
       </label>
+      <fieldset class="space-y-2">
+        <legend class="text-xs font-semibold text-[#A38A7E]">Would you like an account to sync across devices?</legend>
+        <label class="flex items-start gap-2 rounded-xl border border-[#3D2A20] p-3 text-xs text-[#D7C6B8]">
+          <input type="radio" name="accountSetupChoice" value="setup" class="mt-0.5 accent-[#E2B887]">
+          <span>Set up an account now</span>
+        </label>
+        <label class="flex items-start gap-2 rounded-xl border border-[#3D2A20] p-3 text-xs text-[#D7C6B8]">
+          <input type="radio" name="accountSetupChoice" value="skip" checked class="mt-0.5 accent-[#E2B887]">
+          <span>Skip for now — I can do this later in Profile</span>
+        </label>
+      </fieldset>
       <p id="onboarding-error" class="hidden text-sm text-red-400" role="alert"></p>
-      <p class="text-[11px] leading-relaxed text-[#A38A7E]">Your profile is saved on this device. Set up account sync in Profile to access it on your other devices.</p>
+      <p class="text-[11px] leading-relaxed text-[#A38A7E]">An account lets you access your data on your other devices. It’s optional.</p>
       <button type="submit" class="w-full py-3.5 bg-brass text-[#170F0B] font-extrabold text-sm rounded-xl active:scale-95 transition">Start setup</button>
     </form>
   </dialog>
@@ -1692,13 +1703,15 @@
           <button type="submit" name="action" value="signup" class="rounded-xl border border-[#806344] px-3 py-3 text-xs font-bold text-[#E2B887]">Create account</button>
           <button type="submit" name="action" value="signin" class="rounded-xl bg-brass px-3 py-3 text-xs font-bold text-[#170F0B]">Sign in</button>
         </div>
+        <button id="sync-reset-password" type="button" onclick="resetAccountPassword()" class="hidden text-xs font-semibold text-[#E2B887] underline">Forgot password?</button>
+        <p class="text-center text-[11px] text-[#A38A7E]">Or continue with</p>
+        <button type="button" onclick="signInWithGoogle()" class="w-full rounded-xl border border-[#806344] px-3 py-3 text-sm font-bold text-[#FDFBF7]">Continue with Google</button>
       </form>
       <form id="sync-password-recovery-form" onsubmit="saveAccountPassword(event)" class="hidden space-y-3">
         <label for="sync-new-password" class="block text-xs font-semibold text-[#A38A7E]">New password</label>
         <input id="sync-new-password" name="password" type="password" autocomplete="new-password" minlength="8" required class="w-full bg-[#0F0A08] border border-[#3D2A20] text-sm text-[#FDFBF7] rounded-xl px-3 py-3">
         <button type="submit" class="w-full rounded-xl bg-brass px-3 py-3 text-xs font-bold text-[#170F0B]">Save new password</button>
       </form>
-      <button id="sync-reset-password" type="button" onclick="resetAccountPassword()" class="hidden text-xs font-semibold text-[#E2B887] underline">Forgot password?</button>
       <button id="sync-retry" type="button" onclick="retryAccountSync()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Retry sync</button>
       <button id="sync-check-updates" type="button" onclick="checkAccountUpdates()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Check for updates</button>
       <button id="sync-signout" type="button" onclick="signOutOfAccount()" class="hidden rounded-xl border border-[#806344] px-3 py-2 text-xs font-semibold text-[#E2B887]">Sign out</button>
@@ -1973,6 +1986,7 @@
   const developerToolsPassword = 'code';
   const storageKey = 'assetgoal_state_v13';
   const accountSyncTable = 'assetgoal_data';
+  const nativeOAuthRedirectUrl = 'com.assetgoal.app://auth/callback';
   let supabaseClient = null;
   let syncAccount = null;
   let accountPasswordRecovery = false;
@@ -1980,6 +1994,7 @@
   let accountSyncTimer = null;
   let accountSyncQueue = Promise.resolve();
   let accountSyncBusy = false;
+  let lastNativeOAuthCode = null;
   const freeExpenseLimit = 3;
   const defaultColorScheme = 'mocha';
   const legacyColorSchemes = {
@@ -2087,7 +2102,7 @@
     return legacyColorSchemes[savedScheme] || defaultColorScheme;
   }
 
-  const APP_VERSION = '1.0.9';
+  const APP_VERSION = '1.0.10';
   const goalTypeSettings = {
     general: { label: 'General Asset', target: 'your asset', downPercent: 100, loanTermMonths: 0, interestRate: 0 },
     car: { label: 'Auto Purchase', target: 'your car', downPercent: 20, loanTermMonths: 60, interestRate: 6.5 },
@@ -2997,6 +3012,63 @@
     window.location.reload();
   }
 
+  async function handleNativeOAuthCallback(event) {
+    if(!event?.url) return;
+    let callbackUrl;
+    try {
+      callbackUrl = new URL(event.url);
+    } catch(parseError) {
+      console.warn('Ignoring an invalid native sign-in callback URL.', parseError);
+      return;
+    }
+    if(callbackUrl.protocol !== 'com.assetgoal.app:' || callbackUrl.hostname !== 'auth' || callbackUrl.pathname !== '/callback') return;
+
+    const browser = window.Capacitor?.Plugins?.Browser;
+    if(browser?.close) {
+      try {
+        await browser.close();
+      } catch(closeError) {
+        console.warn('Unable to close the Google sign-in browser.', closeError);
+      }
+    }
+
+    const oauthError = callbackUrl.searchParams.get('error_description') || callbackUrl.searchParams.get('error');
+    if(oauthError) {
+      setAccountSyncStatus(oauthError, true);
+      return;
+    }
+    const code = callbackUrl.searchParams.get('code');
+    if(!code || code === lastNativeOAuthCode) return;
+    lastNativeOAuthCode = code;
+
+    accountSyncBusy = true;
+    renderAccountSync();
+    try {
+      const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
+      if(error) throw error;
+      syncAccount = data.session?.user || null;
+      if(!syncAccount) throw new Error('Google sign-in did not return an account session.');
+      await syncAccountData();
+      if(state.profile && !state.profile.setupComplete) startSetupGuide();
+    } catch(authError) {
+      console.error('Google sign-in callback failed.', authError);
+      setAccountSyncStatus(authError.message || 'Google sign-in could not be completed. Please try again.', true);
+    } finally {
+      accountSyncBusy = false;
+      renderAccountSync();
+    }
+  }
+
+  async function registerNativeOAuthListener() {
+    const app = window.Capacitor?.Plugins?.App;
+    if(!app?.addListener || !app?.getLaunchUrl) {
+      throw new Error('The native app callback plugin is unavailable. Rebuild and sync the Capacitor app.');
+    }
+    await app.addListener('appUrlOpen', handleNativeOAuthCallback);
+    const launch = await app.getLaunchUrl();
+    if(launch?.url) await handleNativeOAuthCallback({ url: launch.url });
+  }
+
   async function initializeAccountSync() {
     const config = window.ASSETGOAL_SYNC_CONFIG || {};
     if(!config.url || !config.anonKey) {
@@ -3009,7 +3081,9 @@
 
     try {
       const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-      supabaseClient = createClient(config.url, config.anonKey);
+      supabaseClient = createClient(config.url, config.anonKey, {
+        auth: { flowType: 'pkce' }
+      });
       const { data, error } = await supabaseClient.auth.getSession();
       if(error) throw error;
       syncAccount = data.session?.user || null;
@@ -3020,6 +3094,7 @@
         if(!syncAccount) accountSyncReady = false;
         renderAccountSync();
       });
+      if(window.Capacitor?.isNativePlatform?.()) await registerNativeOAuthListener();
       renderAccountSync();
       if(syncAccount) {
         accountSyncBusy = true;
@@ -3037,6 +3112,38 @@
     } catch(syncError) {
       console.error('Unable to initialize account sync.', syncError);
       setAccountSyncStatus('Could not connect to account sync. Your local data is unaffected.', true);
+      renderAccountSync();
+    }
+  }
+
+  async function signInWithGoogle() {
+    if(!supabaseClient || accountSyncBusy) return;
+    const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+    accountSyncBusy = true;
+    renderAccountSync();
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: isNative ? nativeOAuthRedirectUrl : `${window.location.origin}${window.location.pathname}`,
+          skipBrowserRedirect: isNative,
+          queryParams: { prompt: 'select_account' }
+        }
+      });
+      if(error) throw error;
+      if(isNative) {
+        const browser = window.Capacitor?.Plugins?.Browser;
+        if(!data.url || !browser?.open) {
+          throw new Error('The native sign-in browser is unavailable. Rebuild and sync the Capacitor app.');
+        }
+        await browser.open({ url: data.url });
+        setAccountSyncStatus('Continue with Google in the browser. AssetGoal will reopen when sign-in finishes.');
+      }
+    } catch(authError) {
+      console.error('Google sign-in could not be started.', authError);
+      setAccountSyncStatus(authError.message || 'Google sign-in could not be started. Please try again.', true);
+    } finally {
+      accountSyncBusy = false;
       renderAccountSync();
     }
   }
@@ -3063,6 +3170,7 @@
         return;
       }
       await syncAccountData();
+      if(state.profile && !state.profile.setupComplete) startSetupGuide();
       form.elements.password.value = '';
     } catch(authError) {
       console.error('Account sign-in or creation failed.', authError);
@@ -3811,6 +3919,7 @@
     const form = document.getElementById('onboarding-form');
     const error = document.getElementById('onboarding-error');
     if(!form.reportValidity()) return;
+    const wantsAccount = form.elements.accountSetupChoice.value === 'setup';
 
     const nameInput = document.getElementById('onboarding-name');
     if(!nameInput.value.trim()) {
@@ -3842,6 +3951,12 @@
 
     document.getElementById('onboarding-dialog').close();
     document.getElementById('home-greeting').textContent = `Welcome, ${state.profile.name}`;
+    if(wantsAccount) {
+      switchTab('profile', null, true);
+      setAccountSyncStatus('Choose Google or email below to set up syncing.');
+      document.getElementById('profile-sync').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     startSetupGuide('income');
   }
 
