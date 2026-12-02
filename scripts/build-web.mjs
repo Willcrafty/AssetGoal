@@ -10,4 +10,5 @@ await copyFile(resolve(projectRoot, 'index.html'), resolve(webDirectory, 'index.
 await copyFile(resolve(projectRoot, 'manifest.webmanifest'), resolve(webDirectory, 'manifest.webmanifest'));
 await copyFile(resolve(projectRoot, 'icon.svg'), resolve(webDirectory, 'icon.svg'));
 await copyFile(resolve(projectRoot, 'sw.js'), resolve(webDirectory, 'sw.js'));
+await copyFile(resolve(projectRoot, 'sync-config.js'), resolve(webDirectory, 'sync-config.js'));
 console.log('Prepared www/index.html for Capacitor.');

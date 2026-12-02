@@ -57,6 +57,54 @@ supports JSON backup restore, and shows when data was last saved on the device.
 Native builds use Capacitor Preferences for the main app state, with browser
 storage as a fallback for the web preview. This keeps the installed app's data
 in native app storage without requiring separate iOS and Android data code.
+Deleting all data removes AssetGoal's saved keys from browser and native
+storage before the app reloads; it does not clear unrelated app/plugin storage.
+The fresh-start defaults are not saved again until a new profile is created.
+Previously exported JSON backups are files outside app storage and must be
+deleted separately.
 The browser backup and restore flow remains available for moving data between
 devices. SQLite is only needed later if the app grows into a much larger
 dataset.
+
+## Optional account sync
+
+AssetGoal keeps working locally without an account. To enable email/password
+accounts and sync the existing app state across the browser, iOS, and Android:
+
+1. Create a Supabase project and open its SQL editor.
+2. Run this SQL to create a private per-user data table:
+
+   ```sql
+   create table public.assetgoal_data (
+     user_id uuid primary key references auth.users(id) on delete cascade,
+     data jsonb not null
+   );
+
+   alter table public.assetgoal_data enable row level security;
+   revoke all on public.assetgoal_data from anon, authenticated;
+   grant select, insert, update, delete on public.assetgoal_data to authenticated;
+
+   create policy "Users manage their own AssetGoal data"
+     on public.assetgoal_data
+     for all
+     to authenticated
+     using ((select auth.uid()) = user_id)
+     with check ((select auth.uid()) = user_id);
+   ```
+
+3. Copy the project URL and its public publishable/anon key into `url` and
+   `anonKey` in `sync-config.js`. Never put a `service_role` or secret key in
+   this app.
+4. In Supabase Auth, enable email/password sign-in and set the site's allowed
+   redirect URLs to the address where the web app is hosted. Email confirmation
+   should remain enabled.
+5. Run `npm run build:web` and rebuild/sync the Capacitor apps with
+   `npm run cap:sync`.
+
+The app stores one JSON state per signed-in user and syncs changes after a short
+delay. When both the device and account already contain different data, it asks
+which copy to keep. Account data is protected by the table's row-level security
+policy; the app never needs an admin/service key. Deleting all app data also
+deletes that account's synced state. Supabase Free projects can pause after a
+week without activity, so syncing may be temporarily unavailable until the
+project is resumed.
